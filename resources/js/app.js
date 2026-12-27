@@ -1,5 +1,7 @@
 import Alpine from 'alpinejs';
 import nfceImport from './nfce-import';
+import jamesSelect from './select';
+import jamesCommandPalette from './command-palette';
 
 let echartsLoader;
 let easyMdeLoader;
@@ -36,5 +38,7 @@ window.loadCropper = () => {
 window.Alpine = Alpine;
 
 Alpine.data('nfceImport', nfceImport);
+Alpine.data('jamesSelect', jamesSelect);
+Alpine.data('jamesCommandPalette', jamesCommandPalette);
 
 Alpine.start();

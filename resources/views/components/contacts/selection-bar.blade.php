@@ -33,14 +33,19 @@
         @if(!empty($groups) && count($groups) > 0)
             <div class="hidden sm:block w-px h-6 bg-neutral-200 mx-1"></div>
             
-            <select name="group_select" aria-label="Selecionar grupo"
-                    class="w-full sm:w-auto border-t border-neutral-100 sm:border-t-0 bg-transparent border-0 py-2 sm:py-1.5 pl-3 pr-8 text-sm text-neutral-600 focus:outline-none focus:ring-0 focus:bg-neutral-100 rounded-md cursor-pointer transition-colors"
-                    @change="{{ $groupChangeAction }}">
+            <x-select
+                name="group_select"
+                variant="filter"
+                aria-label="Selecionar grupo"
+                placeholder="Selecionar Grupo..."
+                class="w-full sm:w-auto border-t border-neutral-100 sm:border-t-0"
+                @change="{{ $groupChangeAction }}"
+            >
                 <option value="">Selecionar Grupo...</option>
                 @foreach($groups as $group)
                     <option value="{{ $group->id }}">{{ $group->name }}</option>
                 @endforeach
-            </select>
+            </x-select>
         @endif
     </div>
 </div>
