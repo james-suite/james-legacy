@@ -202,6 +202,12 @@
                 class="fixed inset-0 bg-neutral-900/50 transition-opacity"
                 aria-hidden="true"
                 x-show="shortcutsOpen"
+                x-transition:enter="motion-ease-smooth-out motion-duration-quick"
+                x-transition:enter-start="opacity-0"
+                x-transition:enter-end="opacity-100"
+                x-transition:leave="motion-ease-smooth-out motion-duration-quick"
+                x-transition:leave-start="opacity-100"
+                x-transition:leave-end="opacity-0"
                 @click="closeShortcuts()"
             ></div>
 
@@ -211,6 +217,12 @@
                 aria-modal="true"
                 aria-labelledby="james-shortcuts-title"
                 x-show="shortcutsOpen"
+                x-transition:enter="motion-ease-smooth-out motion-duration-quick"
+                x-transition:enter-start="opacity-0 scale-98 translate-y-1"
+                x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                x-transition:leave="motion-ease-smooth-out motion-duration-quick"
+                x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+                x-transition:leave-end="opacity-0 scale-98 translate-y-1"
             >
                 <div class="flex items-center justify-between border-b border-neutral-200 px-5 py-4">
                     <h3 id="james-shortcuts-title" class="text-base font-bold text-neutral-900">Atalhos de Teclado</h3>
@@ -230,7 +242,7 @@
                         <div class="space-y-2">
                             <div class="flex items-center justify-between">
                                 <span class="text-neutral-700">Abrir busca rápida (Command Palette)</span>
-                                <kbd class="rounded border border-neutral-200 bg-neutral-100 px-2 py-0.5 text-xs font-semibold text-neutral-700" x-text="isMac ? '⌘ K' : 'Ctrl K'"></kbd>
+                                <kbd class="rounded border border-neutral-200 bg-neutral-100 px-2 py-0.5 text-xs font-semibold text-neutral-700" x-text="isMac ? '⌘ K' : 'Ctrl K'">Ctrl K</kbd>
                             </div>
                             <div class="flex items-center justify-between">
                                 <span class="text-neutral-700">Filtrar só páginas/ações na busca rápida</span>

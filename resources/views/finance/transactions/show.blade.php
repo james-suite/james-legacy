@@ -110,9 +110,9 @@
                     @endphp
                     
                     @if($primary)
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border relative shadow-sm"
-                              style="background-color: {{ $primary->color_hex }}15; color: {{ $primary->color_hex }}; border-color: {{ $primary->color_hex }}40;">
-                            <span class="text-yellow-500 absolute -top-1.5 -right-1.5 bg-white rounded-full border border-yellow-200 p-0.5 shadow-sm">
+                        <span class="tag-chip inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-semibold relative"
+                              style="--tag-color: {{ $primary->color_hex }};">
+                            <span class="relative -ml-0.5 shrink-0 text-yellow-500">
                                 <x-heroicon-s-star class="size-2.5" />
                             </span>
                             <x-dynamic-component :component="$primary->icon" class="size-3.5" />
@@ -121,8 +121,8 @@
                     @endif
                     
                     @foreach($others as $tag)
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border"
-                              style="background-color: {{ $tag->color_hex }}15; color: {{ $tag->color_hex }}; border-color: {{ $tag->color_hex }}40;">
+                        <span class="tag-chip inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium"
+                              style="--tag-color: {{ $tag->color_hex }};">
                             <x-dynamic-component :component="$tag->icon" class="size-3.5" />
                             {{ $tag->name }}
                         </span>
@@ -237,10 +237,10 @@
                                         @endphp
                                         
                                         @if($itemPrimary)
-                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xxs font-semibold border relative shadow-sm"
-                                                  style="background-color: {{ $itemPrimary->color_hex }}15; color: {{ $itemPrimary->color_hex }}; border-color: {{ $itemPrimary->color_hex }}40;">
-                                                <span class="text-yellow-500 absolute -top-1 -right-1 bg-white rounded-full border border-yellow-200" style="padding: 1px;">
-                                                    <x-heroicon-s-star class="size-2" />
+                                            <span class="tag-chip inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xxs font-semibold relative"
+                                                  style="--tag-color: {{ $itemPrimary->color_hex }};">
+                                                <span class="relative -ml-0.5 shrink-0 text-yellow-500">
+                                                    <x-heroicon-s-star class="size-2.5" />
                                                 </span>
                                                 <x-dynamic-component :component="$itemPrimary->icon" class="size-3" />
                                                 <span class="max-w-[80px] truncate">{{ $itemPrimary->name }}</span>
@@ -248,8 +248,8 @@
                                         @endif
                                         
                                         @foreach($itemOthers as $tag)
-                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xxs font-medium border"
-                                                  style="background-color: {{ $tag->color_hex }}15; color: {{ $tag->color_hex }}; border-color: {{ $tag->color_hex }}40;">
+                                            <span class="tag-chip inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xxs font-medium"
+                                                  style="--tag-color: {{ $tag->color_hex }};">
                                                 <x-dynamic-component :component="$tag->icon" class="size-3" />
                                                 <span class="max-w-[80px] truncate">{{ $tag->name }}</span>
                                             </span>
@@ -273,10 +273,10 @@
                                         @endphp
                                         
                                         @if($itemPrimary)
-                                            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xxs font-semibold border relative shadow-sm"
-                                                  style="background-color: {{ $itemPrimary->color_hex }}15; color: {{ $itemPrimary->color_hex }}; border-color: {{ $itemPrimary->color_hex }}40;">
-                                                <span class="text-yellow-500 absolute -top-1 -right-1 bg-white rounded-full border border-yellow-200" style="padding: 1px;">
-                                                    <x-heroicon-s-star class="size-2" />
+                                            <span class="tag-chip inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xxs font-semibold relative"
+                                                  style="--tag-color: {{ $itemPrimary->color_hex }};">
+                                                <span class="relative -ml-0.5 shrink-0 text-yellow-500">
+                                                    <x-heroicon-s-star class="size-2.5" />
                                                 </span>
                                                 <x-dynamic-component :component="$itemPrimary->icon" class="size-3" />
                                                 {{ $itemPrimary->name }}
@@ -284,8 +284,8 @@
                                         @endif
                                         
                                         @foreach($itemOthers as $tag)
-                                            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xxs font-medium border"
-                                                  style="background-color: {{ $tag->color_hex }}15; color: {{ $tag->color_hex }}; border-color: {{ $tag->color_hex }}40;">
+                                            <span class="tag-chip inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xxs font-medium"
+                                                  style="--tag-color: {{ $tag->color_hex }};">
                                                 <x-dynamic-component :component="$tag->icon" class="size-3" />
                                                 {{ $tag->name }}
                                             </span>

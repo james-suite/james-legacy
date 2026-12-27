@@ -36,8 +36,7 @@
                     ? $transaction->media->where('collection_name', 'attachments')->count()
                     : $transaction->getMedia('attachments')->count();
             @endphp
-            <div style="display: contents"
-                 x-data="{ tags: {{ $tagsIds }} }"
+            <div x-data="{ tags: {{ $tagsIds }} }"
                  x-show="typeof selectedTagId === 'undefined' || selectedTagId === null || tags.includes(selectedTagId) || (selectedTagId === 0 && tags.length === 0)">
                 <x-table.row href="{{ $href }}" class="hidden sm:grid sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)] group transition-all">
                     <x-table.cell>

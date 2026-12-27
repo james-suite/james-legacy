@@ -24,7 +24,7 @@
 
     <button
         type="button"
-        class="flex h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-lg border border-neutral-200 bg-white px-2.5 text-xs text-neutral-500 transition-colors motion-duration-quick hover:border-neutral-300 hover:bg-neutral-100 hover:text-neutral-800"
+        class="flex h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-lg border border-neutral-200 bg-white pl-2.5 pr-1.5 text-xs text-neutral-500 transition-colors motion-duration-quick hover:border-neutral-300 hover:bg-neutral-100 hover:text-neutral-800"
         aria-label="Abrir busca rápida"
         x-data="{ isMac: /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent) }"
         @click="$dispatch('open-command-palette')"
@@ -33,7 +33,7 @@
             <x-heroicon-o-magnifying-glass class="size-3.5 shrink-0 text-neutral-400" />
             <span class="truncate">Ir para...</span>
         </span>
-        <kbd class="shrink-0 rounded border border-neutral-200 bg-neutral-100 px-1.5 py-0.5 text-xxs font-semibold text-neutral-500" x-text="isMac ? '⌘K' : 'Ctrl K'"></kbd>
+        <kbd class="inline-flex h-6 shrink-0 items-center justify-center rounded-md border border-neutral-200 bg-neutral-100 px-1.5 font-sans text-xxs font-semibold leading-none text-neutral-500" x-text="isMac ? '⌘K' : 'Ctrl K'">Ctrl K</kbd>
     </button>
 
     <nav aria-label="Navegação principal" class="flex min-h-0 flex-1 flex-col space-y-0.5 overflow-y-auto">

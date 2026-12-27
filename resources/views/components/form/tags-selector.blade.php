@@ -195,14 +195,14 @@
 
                 <template x-for="opt in selectedOptions" :key="opt.id">
                     <span
-                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border relative group"
-                        :style="opt.color_hex ? `background-color: ${opt.color_hex}15; color: ${opt.color_hex}; border-color: ${opt.color_hex}40;` : 'background-color: #f3f4f6; color: #374151; border-color: #e5e7eb;'"
+                        class="tag-chip inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-semibold relative group"
+                        :style="opt.color_hex ? '--tag-color: ' + opt.color_hex + ';' : ''"
                     >
-                        <span x-show="primaryId === opt.id && !({{ $xDisablePrimary === 'false' ? 'false' : $xDisablePrimary }})" class="text-yellow-500 absolute -top-1.5 -right-1.5 bg-white rounded-full border border-yellow-200 p-0.5 shadow-sm">
+                        <span x-show="primaryId === opt.id && !({{ $xDisablePrimary === 'false' ? 'false' : $xDisablePrimary }})" class="relative -ml-0.5 shrink-0 text-yellow-500">
                             <x-heroicon-s-star class="size-2.5" />
                         </span>
                         <span x-show="opt.svg" x-html="opt.svg" class="shrink-0 flex items-center *:size-3.5"></span>
-                        <span x-text="opt.name" style="margin-top: 1px;"></span>
+                        <span x-text="opt.name"></span>
                     </span>
                 </template>
 

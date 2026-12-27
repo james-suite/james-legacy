@@ -33,7 +33,7 @@
                 </div>
                 <div class="flex flex-wrap gap-2">
                     @forelse ($recurrence->tags as $tag)
-                        <span class="inline-flex items-center gap-1.5 rounded-full border px-2 py-1 text-xxs font-semibold" style="background-color: {{ $tag->color_hex }}15; color: {{ $tag->color_hex }}; border-color: {{ $tag->color_hex }}40;">
+                        <span class="tag-chip inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xxs font-semibold" style="--tag-color: {{ $tag->color_hex }};">
                             <x-dynamic-component :component="$tag->icon" class="size-3" />
                             {{ $tag->name }}
                         </span>
@@ -45,7 +45,7 @@
 
             <div class="text-left md:text-right">
                 <p class="text-sm font-medium text-neutral-500">Valor recorrente</p>
-                <p class="text-3xl font-bold {{ $recurrence->type === 'income' ? 'text-green-600' : 'text-red-600' }}">
+                <p class="text-3xl font-bold tabular-nums {{ $recurrence->type === 'income' ? 'text-green-600' : 'text-red-600' }}">
                     {{ $recurrence->type === 'income' ? '+' : '-' }} {{ formatCurrency($recurrence->amount) }}
                 </p>
             </div>

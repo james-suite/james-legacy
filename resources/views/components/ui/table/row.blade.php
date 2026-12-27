@@ -8,7 +8,7 @@
         default => 'sm:hidden',
     };
 @endphp
-<div class="relative group/row last:rounded-b-xl first:rounded-t-xl border-b border-neutral-100 last:border-0">
+<div class="relative group/row last:rounded-b-xl first:rounded-t-xl">
     @if($href)
         <a href="{{ $href }}" {{ $attributes->merge(['class' => 'grid items-center hover:bg-neutral-100/70 transition-colors motion-duration-quick rounded-b-inherit rounded-t-inherit cursor-pointer']) }}>
             {{ $slot }}

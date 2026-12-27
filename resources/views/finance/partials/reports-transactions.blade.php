@@ -76,8 +76,8 @@
 
                         <div class="flex min-w-0 items-center gap-1.5">
                             @foreach($visibleTags as $tag)
-                                <span class="inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xxs font-semibold"
-                                      style="background-color: {{ $tag->color_hex }}15; color: {{ $tag->color_hex }}; border-color: {{ $tag->color_hex }}40;">
+                                <span class="tag-chip inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xxs font-semibold"
+                                      style="--tag-color: {{ $tag->color_hex }};">
                                     @if(isset($primary) && $tag->id === $primary->id)
                                         <span class="relative -ml-0.5 shrink-0 text-yellow-500">
                                             <x-heroicon-s-star class="size-2.5" />
