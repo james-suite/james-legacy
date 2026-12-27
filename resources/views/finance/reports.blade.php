@@ -36,9 +36,17 @@
                         @endforeach
                     </x-form-select>
 
-                    <div x-show="period === 'custom'" x-cloak class="grid grid-cols-2 gap-3">
-                        <x-form-input name="startDate" label="Início" type="date" :value="$startDate" />
-                        <x-form-input name="endDate" label="Fim" type="date" :value="$endDate" />
+                    <div x-show="period === 'custom'" x-cloak>
+                        <x-label class="mb-1.5">Período personalizado</x-label>
+                        <x-date-range-picker
+                            name-start="startDate"
+                            name-end="endDate"
+                            :value-start="$startDate"
+                            :value-end="$endDate"
+                            title-start="Início"
+                            title-end="Fim"
+                            variant="default"
+                        />
                     </div>
 
                     <x-button type="submit" class="w-full justify-center">
@@ -52,15 +60,15 @@
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <x-card class="p-4">
                 <p class="text-sm font-medium text-neutral-500">Receitas</p>
-                <p class="mt-1 text-xl font-bold text-green-600">+ {{ formatCurrency($summary['income']) }}</p>
+                <p class="mt-1 text-xl font-bold tabular-nums text-green-600">+ {{ formatCurrency($summary['income']) }}</p>
             </x-card>
             <x-card class="p-4">
                 <p class="text-sm font-medium text-neutral-500">Despesas</p>
-                <p class="mt-1 text-xl font-bold text-red-600">- {{ formatCurrency($summary['expense']) }}</p>
+                <p class="mt-1 text-xl font-bold tabular-nums text-red-600">- {{ formatCurrency($summary['expense']) }}</p>
             </x-card>
             <x-card class="p-4">
                 <p class="text-sm font-medium text-neutral-500">Resultado</p>
-                <p class="mt-1 text-xl font-bold {{ $summary['balance'] >= 0 ? 'text-green-600' : 'text-red-600' }}">
+                <p class="mt-1 text-xl font-bold tabular-nums {{ $summary['balance'] >= 0 ? 'text-green-600' : 'text-red-600' }}">
                     {{ $summary['balance'] >= 0 ? '+' : '-' }} {{ formatCurrency(abs($summary['balance'])) }}
                 </p>
             </x-card>
@@ -85,7 +93,7 @@
                             <x-dynamic-component :component="$item['icon']" class="size-4 shrink-0" style="color: {{ $item['color'] }}" />
                             <span class="truncate font-medium text-neutral-900">{{ $item['name'] }}</span>
                         </span>
-                        <span class="shrink-0 font-semibold {{ $item['type'] === 'expense' ? 'text-red-600' : 'text-green-600' }}">
+                        <span class="shrink-0 font-semibold tabular-nums {{ $item['type'] === 'expense' ? 'text-red-600' : 'text-green-600' }}">
                             {{ $item['type'] === 'expense' ? '-' : '+' }} {{ formatCurrency($item['value']) }}
                         </span>
                     </a>
@@ -114,75 +122,56 @@
 
         <!-- Filters Bar -->
         <div class="w-full mb-6">
-            <x-filter-bar id="reports-filter-form" :show-search="false" :show-mobile-toggle="false" action="{{ route('financial.reports') }}" class="pe-2 py-3" button-class="sm:w-11 h-11" align="end">
-                <div class="flex flex-col sm:flex-row items-stretch divide-y sm:divide-y-0 sm:divide-x divide-neutral-200">
+            <x-filter-bar id="reports-filter-form" :show-search="false" :show-mobile-toggle="false" action="{{ route('financial.reports') }}" class="p-2" button-class="sm:w-9 h-10 sm:h-9" align="end">
+                {{-- Period --}}
+                <div class="flex flex-col gap-1">
+                    <label class="text-xxs font-semibold text-neutral-400 uppercase tracking-wider pl-0.5">Período</label>
+                    <x-filter-bar.select name="period" x-model="period" @change="submitIfNotCustom()">
+                        <option value="this_month" @selected($period === 'this_month')>Este Mês</option>
+                        <option value="last_month" @selected($period === 'last_month')>Mês Passado</option>
+                        <option value="last_3m" @selected($period === 'last_3m')>Últimos 3 Meses</option>
+                        <option value="last_6m" @selected($period === 'last_6m')>Últimos 6 Meses</option>
+                        <option value="this_year" @selected($period === 'this_year')>Este Ano</option>
+                        <option value="next_month" @selected($period === 'next_month')>Próximo Mês</option>
+                        <option value="next_6m" @selected($period === 'next_6m')>Próximos 6 Meses</option>
+                        <option value="next_12m" @selected($period === 'next_12m')>Próximos 12 Meses</option>
+                        <option value="all_time" @selected($period === 'all_time')>Todo o Tempo</option>
+                        <option value="until_today" @selected($period === 'until_today')>Até Hoje</option>
+                        <option value="custom" @selected($period === 'custom')>Personalizado</option>
+                    </x-filter-bar.select>
+                </div>
 
-                    {{-- Period --}}
-                    <div class="flex flex-col justify-center py-1 sm:py-0 px-1 sm:px-3">
-                        <label class="text-[10px] font-bold text-neutral-400 uppercase tracking-wider pl-3 mb-0.5">Período</label>
-                        <x-filter-bar.select name="period" x-model="period" @change="submitIfNotCustom()">
-                            <option value="this_month" @selected($period === 'this_month')>Este Mês</option>
-                            <option value="last_month" @selected($period === 'last_month')>Mês Passado</option>
-                            <option value="last_3m" @selected($period === 'last_3m')>Últimos 3 Meses</option>
-                            <option value="last_6m" @selected($period === 'last_6m')>Últimos 6 Meses</option>
-                            <option value="this_year" @selected($period === 'this_year')>Este Ano</option>
-                            <option value="next_month" @selected($period === 'next_month')>Próximo Mês</option>
-                            <option value="next_6m" @selected($period === 'next_6m')>Próximos 6 Meses</option>
-                            <option value="next_12m" @selected($period === 'next_12m')>Próximos 12 Meses</option>
-                            <option value="all_time" @selected($period === 'all_time')>Todo o Tempo</option>
-                            <option value="until_today" @selected($period === 'until_today')>Até Hoje</option>
-                            <option value="custom" @selected($period === 'custom')>Personalizado</option>
-                        </x-filter-bar.select>
-                    </div>
+                {{-- Date range --}}
+                <div class="flex flex-col gap-1 transition-opacity" :class="period !== 'custom' && 'opacity-50'">
+                    <label class="text-xxs font-semibold text-neutral-400 uppercase tracking-wider pl-0.5">Período personalizado</label>
+                    <x-filter-bar.date-range
+                        name-start="startDate"
+                        name-end="endDate"
+                        :value-start="$startDate"
+                        :value-end="$endDate"
+                        title-start="Início"
+                        title-end="Fim"
+                        @change="period = 'custom'"
+                        x-bind:disabled="period !== 'custom'"
+                    />
+                </div>
 
-                    {{-- Date range --}}
-                    <div class="flex flex-col sm:flex-row items-stretch divide-y sm:divide-y-0 sm:divide-x divide-neutral-200">
-
-                        <div class="flex flex-col justify-center py-1 sm:py-0 px-1 sm:px-3">
-                            <label class="text-[10px] font-bold text-neutral-400 uppercase tracking-wider pl-3 mb-0.5">Início</label>
-                            <div class="relative flex items-center transition-opacity" :class="period !== 'custom' && 'opacity-50'">
-                                <span class="pointer-events-none absolute left-2.5 flex items-center text-neutral-400">
-                                    <x-heroicon-o-calendar-days class="size-3.5 shrink-0" />
-                                </span>
-                                <input type="date" name="startDate" value="{{ $startDate }}"
-                                       @change="period = 'custom'"
-                                       x-bind:disabled="period !== 'custom'"
-                                       class="w-full sm:w-auto bg-transparent border-0 py-2 sm:py-1.5 pl-7 pr-2 text-sm text-neutral-600 focus:outline-none focus:ring-0 focus:bg-neutral-100 rounded-md cursor-pointer disabled:cursor-not-allowed transition-colors [&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:inset-0 [&::-webkit-calendar-picker-indicator]:w-full [&::-webkit-calendar-picker-indicator]:h-full [&::-webkit-calendar-picker-indicator]:cursor-pointer [&:disabled::-webkit-calendar-picker-indicator]:hidden">
-                            </div>
-                        </div>
-
-                        <div class="flex flex-col justify-center py-1 sm:py-0 px-1 sm:px-3">
-                            <label class="text-[10px] font-bold text-neutral-400 uppercase tracking-wider pl-3 mb-0.5">Fim</label>
-                            <div class="relative flex items-center transition-opacity" :class="period !== 'custom' && 'opacity-50'">
-                                <span class="pointer-events-none absolute left-2.5 flex items-center text-neutral-400">
-                                    <x-heroicon-o-calendar-days class="size-3.5 shrink-0" />
-                                </span>
-                                <input type="date" name="endDate" value="{{ $endDate }}"
-                                       @change="period = 'custom'"
-                                       x-bind:disabled="period !== 'custom'"
-                                       class="w-full sm:w-auto bg-transparent border-0 py-2 sm:py-1.5 pl-7 pr-2 text-sm text-neutral-600 focus:outline-none focus:ring-0 focus:bg-neutral-100 rounded-md cursor-pointer disabled:cursor-not-allowed transition-colors [&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:inset-0 [&::-webkit-calendar-picker-indicator]:w-full [&::-webkit-calendar-picker-indicator]:h-full [&::-webkit-calendar-picker-indicator]:cursor-pointer [&:disabled::-webkit-calendar-picker-indicator]:hidden">
-                            </div>
-                        </div>
-                    </div>
-
-                    {{-- Accounts --}}
-                    <div class="flex flex-col justify-center py-1 sm:py-0 px-1 sm:px-3">
-                        <label class="text-[10px] font-bold text-neutral-400 uppercase tracking-wider pl-3 mb-0.5">Contas</label>
-                        <x-filter-bar.select name="account" @change="submit()">
-                            <option value="">Todas as Contas</option>
-                            <optgroup label="Por Tipo">
-                                @foreach(\App\Enums\FinancialAccountType::cases() as $type)
-                                    <option value="type:{{ $type->value }}" @selected($accountId === 'type:'.$type->value)>Todas: {{ $type->label() }}</option>
-                                @endforeach
-                            </optgroup>
-                            <optgroup label="Contas Específicas">
-                                @foreach($accounts as $acc)
-                                    <option value="{{ $acc->id }}" @selected($accountId == $acc->id)>{{ $acc->name }}</option>
-                                @endforeach
-                            </optgroup>
-                        </x-filter-bar.select>
-                    </div>
-
+                {{-- Accounts --}}
+                <div class="flex flex-col gap-1">
+                    <label class="text-xxs font-semibold text-neutral-400 uppercase tracking-wider pl-0.5">Contas</label>
+                    <x-filter-bar.select name="account" @change="submit()">
+                        <option value="">Todas as Contas</option>
+                        <optgroup label="Por Tipo">
+                            @foreach(\App\Enums\FinancialAccountType::cases() as $type)
+                                <option value="type:{{ $type->value }}" @selected($accountId === 'type:'.$type->value)>Todas: {{ $type->label() }}</option>
+                            @endforeach
+                        </optgroup>
+                        <optgroup label="Contas Específicas">
+                            @foreach($accounts as $acc)
+                                <option value="{{ $acc->id }}" @selected($accountId == $acc->id)>{{ $acc->name }}</option>
+                            @endforeach
+                        </optgroup>
+                    </x-filter-bar.select>
                 </div>
             </x-filter-bar>
         </div>

@@ -97,39 +97,37 @@
         searchPlaceholder="Buscar por descrição..." 
         :filters="['search', 'account_id', 'tag_id', 'type', 'status', 'date_start', 'date_end']">
         
-        <div class="flex flex-col sm:flex-row sm:flex-wrap sm:gap-y-1 w-full sm:w-auto divide-y sm:divide-y-0 sm:divide-x divide-neutral-200">
-            <x-filter-bar.select name="account_id">
-                <option value="">Todas as Contas</option>
-                @foreach($accounts as $account)
-                    <option value="{{ $account->id }}" @selected(request('account_id') == $account->id)>{{ $account->name }}</option>
-                @endforeach
-            </x-filter-bar.select>
-            
-            <x-filter-bar.select name="tag_id">
-                <option value="">Todas as Tags</option>
-                @foreach($tags as $tag)
-                    <option value="{{ $tag->id }}" @selected(request('tag_id') == $tag->id)>{{ $tag->name }}</option>
-                @endforeach
-            </x-filter-bar.select>
-            
-            <x-filter-bar.select name="type">
-                <option value="">Todos os Tipos</option>
-                <option value="income" @selected(request('type') == 'income')>Receita</option>
-                <option value="expense" @selected(request('type') == 'expense')>Despesa</option>
-            </x-filter-bar.select>
+        <x-filter-bar.select name="account_id">
+            <option value="">Todas as Contas</option>
+            @foreach($accounts as $account)
+                <option value="{{ $account->id }}" @selected(request('account_id') == $account->id)>{{ $account->name }}</option>
+            @endforeach
+        </x-filter-bar.select>
 
-            <x-filter-bar.select name="status">
-                <option value="">Todos os Status</option>
-                <option value="posted" @selected(request('status') === 'posted')>Efetivadas</option>
-                <option value="pending" @selected(request('status') === 'pending')>Pendentes</option>
-                <option value="draft" @selected(request('status') === 'draft')>Rascunhos</option>
-            </x-filter-bar.select>
+        <x-filter-bar.select name="tag_id">
+            <option value="">Todas as Tags</option>
+            @foreach($tags as $tag)
+                <option value="{{ $tag->id }}" @selected(request('tag_id') == $tag->id)>{{ $tag->name }}</option>
+            @endforeach
+        </x-filter-bar.select>
 
-            <x-filter-bar.date-range
-                name-start="date_start" value-start="{{ request('date_start') }}" title-start="Data inicial"
-                name-end="date_end" value-end="{{ request('date_end') }}" title-end="Data final"
-            />
-        </div>
+        <x-filter-bar.select name="type">
+            <option value="">Todos os Tipos</option>
+            <option value="income" @selected(request('type') == 'income')>Receita</option>
+            <option value="expense" @selected(request('type') == 'expense')>Despesa</option>
+        </x-filter-bar.select>
+
+        <x-filter-bar.select name="status">
+            <option value="">Todos os Status</option>
+            <option value="posted" @selected(request('status') === 'posted')>Efetivadas</option>
+            <option value="pending" @selected(request('status') === 'pending')>Pendentes</option>
+            <option value="draft" @selected(request('status') === 'draft')>Rascunhos</option>
+        </x-filter-bar.select>
+
+        <x-filter-bar.date-range
+            name-start="date_start" value-start="{{ request('date_start') }}" title-start="Data inicial"
+            name-end="date_end" value-end="{{ request('date_end') }}" title-end="Data final"
+        />
     </x-filter-bar>
 
     @php

@@ -3,41 +3,39 @@
 
     <div class="mt-6">
         <x-filter-bar action="{{ route('audit.index') }}" :showSearch="false" :filters="['module', 'action', 'user', 'date_start', 'date_end', 'sort']">
-            <div class="flex flex-col sm:flex-row w-full sm:w-auto divide-y sm:divide-y-0 sm:divide-x divide-neutral-200">
-                <x-filter-bar.select name="module">
-                    <option value="">Todos os models</option>
-                    @foreach($modules as $module)
-                        <option value="{{ $module }}" @selected(request('module') == $module)>{{ class_basename($module) }}</option>
-                    @endforeach
-                </x-filter-bar.select>
-                
-                <x-filter-bar.select name="action">
-                    <option value="">Todas as ações</option>
-                    @foreach($actions as $action)
-                        <option value="{{ $action }}" @selected(request('action') == $action)>
-                            {{ ['created' => 'Criado', 'updated' => 'Atualizado', 'deleted' => 'Excluído', 'item_deleted' => 'Item excluído', 'restored' => 'Restaurado', 'forceDeleted' => 'Excluído Permanentemente'][$action] ?? ucfirst($action) }}
-                        </option>
-                    @endforeach
-                </x-filter-bar.select>
-                
-                <x-filter-bar.select name="user">
-                    <option value="">Todos os causadores</option>
-                    <option value="system" @selected(request('user') === 'system')>Sistema</option>
-                    @foreach($users as $user)
-                        <option value="{{ $user->id }}" @selected(request('user') == $user->id)>{{ $user->name }}</option>
-                    @endforeach
-                </x-filter-bar.select>
-                
-                <x-filter-bar.date-range
-                    name-start="date_start" value-start="{{ request('date_start') }}" title-start="Data Inicial"
-                    name-end="date_end"     value-end="{{ request('date_end') }}"   title-end="Data Final"
-                />
-                
-                <x-filter-bar.select name="sort">
-                    <option value="newest" @selected(request('sort', 'newest') == 'newest')>Mais recentes</option>
-                    <option value="oldest" @selected(request('sort') == 'oldest')>Mais antigos</option>
-                </x-filter-bar.select>
-            </div>
+            <x-filter-bar.select name="module">
+                <option value="">Todos os models</option>
+                @foreach($modules as $module)
+                    <option value="{{ $module }}" @selected(request('module') == $module)>{{ class_basename($module) }}</option>
+                @endforeach
+            </x-filter-bar.select>
+
+            <x-filter-bar.select name="action">
+                <option value="">Todas as ações</option>
+                @foreach($actions as $action)
+                    <option value="{{ $action }}" @selected(request('action') == $action)>
+                        {{ ['created' => 'Criado', 'updated' => 'Atualizado', 'deleted' => 'Excluído', 'item_deleted' => 'Item excluído', 'restored' => 'Restaurado', 'forceDeleted' => 'Excluído Permanentemente'][$action] ?? ucfirst($action) }}
+                    </option>
+                @endforeach
+            </x-filter-bar.select>
+
+            <x-filter-bar.select name="user">
+                <option value="">Todos os causadores</option>
+                <option value="system" @selected(request('user') === 'system')>Sistema</option>
+                @foreach($users as $user)
+                    <option value="{{ $user->id }}" @selected(request('user') == $user->id)>{{ $user->name }}</option>
+                @endforeach
+            </x-filter-bar.select>
+
+            <x-filter-bar.date-range
+                name-start="date_start" value-start="{{ request('date_start') }}" title-start="Data Inicial"
+                name-end="date_end"     value-end="{{ request('date_end') }}"   title-end="Data Final"
+            />
+
+            <x-filter-bar.select name="sort">
+                <option value="newest" @selected(request('sort', 'newest') == 'newest')>Mais recentes</option>
+                <option value="oldest" @selected(request('sort') == 'oldest')>Mais antigos</option>
+            </x-filter-bar.select>
         </x-filter-bar>
 
         <x-table>

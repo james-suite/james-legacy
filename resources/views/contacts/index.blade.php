@@ -17,21 +17,19 @@
         searchPlaceholder="Buscar nome ou anotações..." 
         :filters="['search', 'category', 'group_id']">
         
-        <div class="flex flex-col sm:flex-row w-full sm:w-auto divide-y sm:divide-y-0 sm:divide-x divide-neutral-200">
-            <x-filter-bar.select name="group_id">
-                <option value="">Todos os grupos</option>
-                @foreach($groups as $grp)
-                    <option value="{{ $grp->id }}" @selected((int)request('group_id') === $grp->id)>{{ $grp->name }}</option>
-                @endforeach
-            </x-filter-bar.select>
+        <x-filter-bar.select name="group_id">
+            <option value="">Todos os grupos</option>
+            @foreach($groups as $grp)
+                <option value="{{ $grp->id }}" @selected((int)request('group_id') === $grp->id)>{{ $grp->name }}</option>
+            @endforeach
+        </x-filter-bar.select>
 
-            <x-filter-bar.select name="category">
-                <option value="">Todas categorias</option>
-                @foreach($categories as $cat)
-                    <option value="{{ $cat }}" @selected(request('category') === $cat)>{{ $cat }}</option>
-                @endforeach
-            </x-filter-bar.select>
-        </div>
+        <x-filter-bar.select name="category">
+            <option value="">Todas categorias</option>
+            @foreach($categories as $cat)
+                <option value="{{ $cat }}" @selected(request('category') === $cat)>{{ $cat }}</option>
+            @endforeach
+        </x-filter-bar.select>
     </x-filter-bar>
 
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-4">

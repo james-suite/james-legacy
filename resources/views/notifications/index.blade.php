@@ -13,23 +13,21 @@
 
     <div class="mt-6">
         <x-filter-bar action="{{ route('notifications.index') }}" :filters="['status', 'date_start', 'date_end', 'sort']">
-            <div class="flex flex-col sm:flex-row w-full sm:w-auto divide-y sm:divide-y-0 sm:divide-x divide-neutral-200">
-                <x-filter-bar.select name="status">
-                    <option value="">Todos os status</option>
-                    <option value="unread" @selected(request('status') === 'unread')>Não lidas</option>
-                    <option value="read" @selected(request('status') === 'read')>Lidas</option>
-                </x-filter-bar.select>
+            <x-filter-bar.select name="status">
+                <option value="">Todos os status</option>
+                <option value="unread" @selected(request('status') === 'unread')>Não lidas</option>
+                <option value="read" @selected(request('status') === 'read')>Lidas</option>
+            </x-filter-bar.select>
 
-                <x-filter-bar.date-range
-                    name-start="date_start" value-start="{{ request('date_start') }}" title-start="Data Inicial"
-                    name-end="date_end"     value-end="{{ request('date_end') }}"   title-end="Data Final"
-                />
+            <x-filter-bar.date-range
+                name-start="date_start" value-start="{{ request('date_start') }}" title-start="Data Inicial"
+                name-end="date_end"     value-end="{{ request('date_end') }}"   title-end="Data Final"
+            />
 
-                <x-filter-bar.select name="sort">
-                    <option value="newest" @selected(request('sort', 'newest') === 'newest')>Mais recentes</option>
-                    <option value="oldest" @selected(request('sort') === 'oldest')>Mais antigas</option>
-                </x-filter-bar.select>
-            </div>
+            <x-filter-bar.select name="sort">
+                <option value="newest" @selected(request('sort', 'newest') === 'newest')>Mais recentes</option>
+                <option value="oldest" @selected(request('sort') === 'oldest')>Mais antigas</option>
+            </x-filter-bar.select>
         </x-filter-bar>
 
         <x-table>

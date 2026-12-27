@@ -20,25 +20,23 @@
         @endisset
     </div>
     
-    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-1 bg-white p-1 rounded-xl border border-neutral-200 shadow-sm w-full flex-1 transition-all focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/40">
-        <div class="relative w-full flex-1 flex items-center">
+    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-1.5 bg-white p-1.5 rounded-xl border border-neutral-200 shadow-xs w-full flex-1">
+        <div class="relative w-full flex-1 flex items-center h-10 sm:h-9 rounded-lg border border-neutral-200/80 bg-neutral-50 transition-[background-color,border-color,box-shadow] motion-duration-quick focus-within:bg-white focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/20">
             <div class="absolute left-3 flex items-center pointer-events-none">
                 <x-heroicon-m-magnifying-glass class="h-4 w-4 text-neutral-400" />
             </div>
             <input type="text" id="contacts-selection-search" name="search" aria-label="{{ $searchPlaceholder }}" placeholder="{{ $searchPlaceholder }}"
-                   class="w-full pl-9 pr-3 py-1.5 bg-transparent border-0 text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-0"
+                   class="w-full h-full pl-9 pr-3 bg-transparent border-0 text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-0"
                    x-model="{{ $searchModel }}">
         </div>
-        
+
         @if(!empty($groups) && count($groups) > 0)
-            <div class="hidden sm:block w-px h-6 bg-neutral-200 mx-1"></div>
-            
             <x-select
                 name="group_select"
                 variant="filter"
                 aria-label="Selecionar grupo"
                 placeholder="Selecionar Grupo..."
-                class="w-full sm:w-auto border-t border-neutral-100 sm:border-t-0"
+                class="w-full sm:w-auto"
                 @change="{{ $groupChangeAction }}"
             >
                 <option value="">Selecionar Grupo...</option>
