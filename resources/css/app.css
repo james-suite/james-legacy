@@ -8,6 +8,7 @@
 @import './learn.css';
 @import './text-swap.css';
 @import './radio-block.css';
+@import './select.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';

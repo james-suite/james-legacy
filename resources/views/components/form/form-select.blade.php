@@ -3,6 +3,14 @@
     'name' => '',
     'labelClass' => '',
     'bag' => 'default',
+    'options' => null,
+    'groups' => null,
+    'value' => null,
+    'placeholder' => 'Selecione uma opção',
+    'searchable' => 'auto',
+    'creatable' => false,
+    'empty' => 'Nenhuma opção encontrada.',
+    'maxLength' => 255,
 ])
 
 @php
@@ -24,6 +32,14 @@
     <x-select
         :name="$name"
         :has-error="$hasValidationError"
+        :options="$options"
+        :groups="$groups"
+        :value="$value"
+        :placeholder="$placeholder"
+        :searchable="$searchable"
+        :creatable="$creatable"
+        :empty="$empty"
+        :max-length="$maxLength"
         {{ $attributes }}
     >
         {{ $slot }}

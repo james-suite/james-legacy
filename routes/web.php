@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AttachmentController;
 use App\Http\Controllers\AuditController;
+use App\Http\Controllers\CommandPaletteSearchController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FinancialTagController;
 use App\Http\Controllers\NotificationController;
@@ -11,6 +12,7 @@ Route::redirect('/', '/login');
 
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
+    Route::get('/command-palette/search', CommandPaletteSearchController::class)->name('command-palette.search');
     Route::view('/settings', 'settings')->name('settings');
 
     Route::get('/ui/icons/{name}', [FinancialTagController::class, 'fetchIcon'])->name('ui.icons.show');
