@@ -2,6 +2,7 @@ import Alpine from 'alpinejs';
 import nfceImport from './nfce-import';
 import jamesSelect from './select';
 import jamesCommandPalette from './command-palette';
+import jamesDatePicker from './date-picker';
 
 let echartsLoader;
 let easyMdeLoader;
@@ -40,5 +41,6 @@ window.Alpine = Alpine;
 Alpine.data('nfceImport', nfceImport);
 Alpine.data('jamesSelect', jamesSelect);
 Alpine.data('jamesCommandPalette', jamesCommandPalette);
+Alpine.data('jamesDatePicker', jamesDatePicker);
 
 Alpine.start();

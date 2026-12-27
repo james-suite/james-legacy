@@ -90,3 +90,17 @@ it('renders the custom select component on forms and filter bars', function (str
     'contacts.trashed',
     'financial.transactions.index',
 ]);
+
+it('renders custom date pickers instead of native date inputs', function () {
+    $this->actingAs($this->user)
+        ->get(route('contacts.create'))
+        ->assertSuccessful()
+        ->assertSee('data-date-picker', false)
+        ->assertDontSee('type="date"', false);
+
+    $this->actingAs($this->user)
+        ->get(route('financial.transactions.index'))
+        ->assertSuccessful()
+        ->assertSee('data-date-range-picker', false)
+        ->assertDontSee('type="date"', false);
+});

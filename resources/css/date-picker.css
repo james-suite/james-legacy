@@ -1,0 +1,253 @@
+.date-panel[popover] {
+    margin: 0;
+    inset: auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    overflow: visible;
+}
+
+.date-panel[popover]:not(:popover-open) {
+    display: none;
+}
+
+.date-panel[popover]::backdrop {
+    background: transparent;
+}
+
+.date-trigger:focus-visible {
+    outline: 2px solid var(--color-accent) !important;
+    outline-offset: 2px !important;
+}
+
+.date-trigger[aria-expanded='true']:focus-visible {
+    outline: none !important;
+}
+
+.date-trigger[aria-invalid='true']:focus-visible {
+    outline-color: var(--color-red-600) !important;
+}
+
+@keyframes date-popover-in {
+    from {
+        opacity: 0;
+        transform: translateY(-6px) scale(0.93);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes date-popover-in-up {
+    from {
+        opacity: 0;
+        transform: translateY(6px) scale(0.93);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes date-popover-out {
+    from {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+
+    to {
+        opacity: 0;
+        transform: translateY(-4px) scale(0.95);
+    }
+}
+
+@keyframes date-popover-out-up {
+    from {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+
+    to {
+        opacity: 0;
+        transform: translateY(4px) scale(0.95);
+    }
+}
+
+@keyframes date-slide-next {
+    from {
+        opacity: 0;
+        transform: translateX(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes date-slide-prev {
+    from {
+        opacity: 0;
+        transform: translateX(-10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes date-zoom-in {
+    from {
+        opacity: 0;
+        transform: scale(0.97);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes date-fade-in {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes date-fade-out {
+    from {
+        opacity: 1;
+    }
+
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes date-sheet-up {
+    from {
+        opacity: 0;
+        transform: translateY(100%);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes date-sheet-down {
+    from {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    to {
+        opacity: 0;
+        transform: translateY(100%);
+    }
+}
+
+.date-grid-slide-next {
+    animation: date-slide-next 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.date-grid-slide-prev {
+    animation: date-slide-prev 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.date-view-zoom {
+    animation: date-zoom-in 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (min-width: 768px) {
+    .date-panel[popover].is-ready {
+        transition:
+            width 220ms cubic-bezier(0.16, 1, 0.3, 1),
+            left 220ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .date-panel[popover] .date-sheet-surface {
+        transform-origin: var(--date-origin-x, 50%) var(--date-origin-y, 0%);
+    }
+
+    .date-panel[popover][data-direction='down'].is-open .date-sheet-surface {
+        animation: date-popover-in 180ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .date-panel[popover][data-direction='up'].is-open .date-sheet-surface {
+        animation: date-popover-in-up 180ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .date-panel[popover][data-direction='down'].is-closing .date-sheet-surface {
+        animation: date-popover-out 110ms cubic-bezier(0.4, 0, 1, 1) forwards;
+    }
+
+    .date-panel[popover][data-direction='up'].is-closing .date-sheet-surface {
+        animation: date-popover-out-up 110ms cubic-bezier(0.4, 0, 1, 1) forwards;
+    }
+}
+
+@media (max-width: 767px) {
+    .date-panel[popover]:popover-open {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100dvh;
+        max-width: none;
+        max-height: none;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        overflow: hidden;
+    }
+
+    .date-panel[popover] .date-sheet-surface {
+        width: 100%;
+        max-height: 88dvh;
+        border-bottom-width: 0;
+    }
+
+    .date-panel[popover].is-open .date-sheet-backdrop {
+        animation: date-fade-in 180ms ease-out;
+    }
+
+    .date-panel[popover].is-open .date-sheet-surface {
+        animation: date-sheet-up 220ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .date-panel[popover].is-closing .date-sheet-backdrop {
+        animation: date-fade-out 180ms ease-out forwards;
+    }
+
+    .date-panel[popover].is-closing .date-sheet-surface {
+        animation: date-sheet-down 180ms cubic-bezier(0.4, 0, 1, 1) forwards;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .date-panel[popover].is-ready {
+        transition: none;
+    }
+
+    .date-grid-slide-next,
+    .date-grid-slide-prev,
+    .date-view-zoom,
+    .date-panel[popover].is-open .date-sheet-surface,
+    .date-panel[popover].is-open .date-sheet-backdrop {
+        animation: date-fade-in 120ms ease-out;
+    }
+
+    .date-panel[popover].is-closing .date-sheet-surface,
+    .date-panel[popover].is-closing .date-sheet-backdrop {
+        animation: date-fade-out 100ms ease-out forwards;
+    }
+}

@@ -73,6 +73,14 @@
     @if ($currency)
         <input type="hidden" @if ($name) name="{{ $name }}" @endif {{ $attributes->filter(fn($v, $k) => in_array($k, [':name', '::name', 'x-bind:name'])) }} x-model="rawValue">
         <input type="text" @if ($name) id="{{ $name }}_display" @endif inputmode="numeric" x-ref="display" @input="updateValue($event)" placeholder="{{ $placeholder }}" {{ $attributes->whereDoesntStartWith('x-model')->filter(fn($v, $k) => !in_array($k, [':name', '::name', 'x-bind:name']))->merge(['class' => $classes]) }} />
+    @elseif ($type === 'date' && !$viewable && !$numeric)
+        <x-date-picker
+            :name="$name"
+            :value="$value"
+            :placeholder="$placeholder ?: 'dd/mm/aaaa'"
+            :has-error="$isError"
+            {{ $attributes }}
+        />
     @else
         <input
             @if ($viewable) :type="show ? 'text' : 'password'"
