@@ -117,9 +117,26 @@ class SettlementController extends Controller
     {
         $query = Settlement::with(['contact', 'contact.media', 'media', 'group.media']);
 
+        if ($request->filled('search')) {
+            $term = '%'.$request->string('search').'%';
+            $query->where(function ($q) use ($term): void {
+                $q->where('description', 'ilike', $term)
+                    ->orWhereHas('contact', fn ($contactQuery) => $contactQuery->where('name', 'ilike', $term));
+            });
+        }
+
+        if ($request->filled('date_start')) {
+            $query->whereDate('date', '>=', $request->date_start);
+        }
+
+        if ($request->filled('date_end')) {
+            $query->whereDate('date', '<=', $request->date_end);
+        }
+
         $settlements = $query->orderByDesc('date')
             ->orderByDesc('id')
-            ->paginate(50);
+            ->paginate(50)
+            ->withQueryString();
 
         $hasTrashed = Settlement::onlyTrashed()->exists();
 

@@ -8,6 +8,17 @@
         @endif
     </x-page-header>
 
+    <x-filter-bar
+        action="{{ route('settlements.history') }}"
+        searchPlaceholder="Buscar por descrição ou contato..."
+        :filters="['search', 'date_start', 'date_end']"
+    >
+        <x-filter-bar.date-range
+            name-start="date_start" value-start="{{ request('date_start') }}" title-start="Data inicial"
+            name-end="date_end" value-end="{{ request('date_end') }}" title-end="Data final"
+        />
+    </x-filter-bar>
+
     <div>
         <x-table>
             <x-table.header class="hidden sm:grid sm:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)_minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">

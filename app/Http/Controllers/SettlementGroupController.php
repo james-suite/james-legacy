@@ -34,9 +34,22 @@ class SettlementGroupController extends Controller
             $query->onlyTrashed();
         }
 
+        if ($request->filled('search')) {
+            $query->where('description', 'ilike', '%'.$request->string('search').'%');
+        }
+
+        if ($request->filled('date_start')) {
+            $query->whereDate('date', '>=', $request->date_start);
+        }
+
+        if ($request->filled('date_end')) {
+            $query->whereDate('date', '<=', $request->date_end);
+        }
+
         $groups = $query->orderByDesc('date')
             ->orderByDesc('id')
-            ->paginate(50);
+            ->paginate(50)
+            ->withQueryString();
 
         $hasTrashed = SettlementGroup::onlyTrashed()->exists();
 
