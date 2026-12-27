@@ -19,6 +19,8 @@ export default function jamesSelect({
         selectId,
         query: '',
         open: false,
+        closing: false,
+        closeTimer: null,
         upwards: false,
         panelStyle: '',
         listMaxHeight: '15rem',
@@ -104,6 +106,7 @@ export default function jamesSelect({
         },
 
         destroy() {
+            clearTimeout(this.closeTimer);
             this.detachPositionListeners();
             try {
                 this.$refs.panel?.hidePopover?.();
@@ -277,13 +280,17 @@ export default function jamesSelect({
             const minWidth = this.isFilter ? Math.max(rect.width, 220) : rect.width;
             const width = Math.min(minWidth, viewportWidth - 16);
             const left = Math.max(8, Math.min(rect.left, viewportWidth - width - 8));
+            const triggerCenterX = rect.left + (rect.width || 0) / 2;
+            const originX = Math.round(Math.max(16, Math.min(width - 16, triggerCenterX - left)));
+            const originY = this.upwards ? '100%' : '0%';
+            const originVars = `--select-origin-x: ${originX}px; --select-origin-y: ${originY};`;
 
             if (this.upwards) {
                 const bottom = Math.max(margin, viewportHeight - rect.top + gap);
-                this.panelStyle = `position: fixed; left: ${left}px; width: ${width}px; bottom: ${bottom}px; top: auto;`;
+                this.panelStyle = `position: fixed; left: ${left}px; width: ${width}px; bottom: ${bottom}px; top: auto; ${originVars}`;
             } else {
                 const top = Math.max(margin, rect.bottom + gap);
-                this.panelStyle = `position: fixed; left: ${left}px; width: ${width}px; top: ${top}px; bottom: auto;`;
+                this.panelStyle = `position: fixed; left: ${left}px; width: ${width}px; top: ${top}px; bottom: auto; ${originVars}`;
             }
         },
 
@@ -311,6 +318,8 @@ export default function jamesSelect({
             if (this.isDisabled) {
                 return;
             }
+            clearTimeout(this.closeTimer);
+            this.closing = false;
             this.syncOptionsFromNative();
             this.positionPanel();
             this.open = true;
@@ -346,8 +355,7 @@ export default function jamesSelect({
             });
         },
 
-        close(refocus = true) {
-            this.detachPositionListeners();
+        finishClose(refocus = true) {
             try {
                 if (
                     this.$refs.panel &&
@@ -358,10 +366,21 @@ export default function jamesSelect({
                 }
             } catch {}
             this.open = false;
+            this.closing = false;
             this.query = '';
             if (refocus) {
                 this.$refs.trigger?.focus?.();
             }
+        },
+
+        close(refocus = true) {
+            if (!this.open || this.closing) {
+                return;
+            }
+            this.detachPositionListeners();
+            this.closing = true;
+            clearTimeout(this.closeTimer);
+            this.closeTimer = setTimeout(() => this.finishClose(refocus), 100);
         },
 
         move(direction) {

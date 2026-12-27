@@ -19,10 +19,83 @@
     $describedBy = $attributes->get('aria-describedby');
     $explicitSearchable = $creatable ? true : ($searchable === 'auto' ? 'auto' : filter_var($searchable, FILTER_VALIDATE_BOOLEAN));
 
+    $initialLabel = $placeholder;
+    $hasInitialSelection = false;
+
+    if (is_array($groups)) {
+        $found = false;
+        $emptyLabel = null;
+        foreach ($groups as $groupOptions) {
+            if (!is_array($groupOptions)) {
+                continue;
+            }
+            foreach ($groupOptions as $optValue => $optLabel) {
+                if ((string) $optValue === '' && $emptyLabel === null) {
+                    $emptyLabel = (string) $optLabel;
+                }
+                if ($value !== null && (string) $value === (string) $optValue) {
+                    $initialLabel = (string) $optLabel;
+                    $hasInitialSelection = (string) $value !== '';
+                    $found = true;
+                    break 2;
+                }
+            }
+        }
+        if (!$found && $emptyLabel !== null) {
+            $initialLabel = $emptyLabel;
+        }
+    } elseif (is_array($options)) {
+        $found = false;
+        foreach ($options as $optValue => $optLabel) {
+            if ($value !== null && (string) $value === (string) $optValue) {
+                $initialLabel = (string) $optLabel;
+                $hasInitialSelection = (string) $value !== '';
+                $found = true;
+                break;
+            }
+        }
+        if (!$found && array_key_exists('', $options)) {
+            $initialLabel = (string) $options[''];
+        }
+    } else {
+        $slotHtml = (string) $slot;
+        if (preg_match('/<option\b([^>]*\bselected\b[^>]*)>(.*?)<\/option>/is', $slotHtml, $match)) {
+            $decodedLabel = trim(html_entity_decode(strip_tags($match[2]), ENT_QUOTES, 'UTF-8'));
+            if ($decodedLabel !== '') {
+                $initialLabel = $decodedLabel;
+            }
+            $optVal = '';
+            if (preg_match('/\bvalue\s*=\s*(["\'])(.*?)\1/i', $match[1], $valMatch)) {
+                $optVal = $valMatch[2];
+            } elseif (preg_match('/\bvalue\s*=\s*([^\s>]+)/i', $match[1], $valMatch)) {
+                $optVal = $valMatch[1];
+            }
+            $hasInitialSelection = $optVal !== '';
+        } elseif (preg_match('/<option\b([^>]*)>(.*?)<\/option>/is', $slotHtml, $match)) {
+            $decodedLabel = trim(html_entity_decode(strip_tags($match[2]), ENT_QUOTES, 'UTF-8'));
+            if ($decodedLabel !== '') {
+                $initialLabel = $decodedLabel;
+            }
+            $optVal = '';
+            if (preg_match('/\bvalue\s*=\s*(["\'])(.*?)\1/i', $match[1], $valMatch)) {
+                $optVal = $valMatch[2];
+            } elseif (preg_match('/\bvalue\s*=\s*([^\s>]+)/i', $match[1], $valMatch)) {
+                $optVal = $valMatch[1];
+            }
+            $hasInitialSelection = $optVal !== '';
+        }
+    }
+
+    $triggerInitialStateClass = $isFilter
+        ? ($hasInitialSelection
+            ? 'border-brand-200 bg-brand-50 text-neutral-900 font-medium'
+            : 'border-neutral-200/80 bg-neutral-50 text-neutral-600')
+        : (($isError ? 'border-red-600' : 'border-neutral-200') . ' ' . ($hasInitialSelection ? 'text-neutral-700' : 'text-neutral-400'));
+
     $wrapperAttrs = $attributes
         ->whereStartsWith(['x-model'])
         ->merge([
-            'class' => trim(($isFilter ? 'w-full sm:w-auto' : 'w-full') . ' relative min-w-0 ' . $attributes->get('class', '')),
+            'class' => trim(($isFilter ? 'w-full sm:w-44 sm:shrink-0' : 'w-full') . ' relative min-w-0 ' . $attributes->get('class', '')),
             'style' => $attributes->get('style'),
         ]);
 
@@ -59,6 +132,7 @@
         tabindex="-1"
         aria-hidden="true"
         class="select-native-hidden"
+        style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;pointer-events:none;"
         x-on:invalid.prevent="missing = true; show()"
         {{ $nativeAttrs }}
     >
@@ -97,11 +171,15 @@
         aria-controls="{{ $selectId }}-list"
         x-bind:aria-invalid="missing || (!errorCleared && hasInitialError)"
         @if ($describedBy) aria-describedby="{{ $describedBy }}" @endif
-        class="{{ $isFilter
-            ? 'select-trigger flex w-full sm:w-auto min-w-0 items-center justify-between gap-2 rounded-md border-0 bg-transparent py-2 sm:py-1.5 pl-3 pr-2 text-start text-sm text-neutral-600 outline-none hover:bg-neutral-100 focus:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer transition-[background-color,color] motion-duration-quick'
-            : 'select-trigger flex h-11 w-full min-w-0 items-center justify-between gap-3 rounded-xl border bg-white px-4 text-start text-sm shadow-xs outline-none disabled:cursor-not-allowed disabled:text-neutral-400 disabled:shadow-none disabled:opacity-60 cursor-pointer transition-[border-color,box-shadow,color] motion-duration-quick' }}"
+        class="{{ ($isFilter
+            ? 'select-trigger flex h-10 sm:h-9 w-full min-w-0 items-center justify-between gap-2 rounded-lg border px-3 text-start text-sm outline-none disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer transition-[background-color,border-color,color,box-shadow] motion-duration-quick'
+            : 'select-trigger flex h-11 w-full min-w-0 items-center justify-between gap-3 rounded-xl border bg-white px-4 text-start text-sm shadow-xs outline-none disabled:cursor-not-allowed disabled:text-neutral-400 disabled:shadow-none disabled:opacity-60 cursor-pointer transition-[border-color,box-shadow,color] motion-duration-quick') . ' ' . $triggerInitialStateClass }}"
         @if ($isFilter)
-            x-bind:class="hasSelection() ? 'text-neutral-900 font-medium' : 'text-neutral-600'"
+            x-bind:class="{
+                'border-accent bg-white text-neutral-900 ring-2 ring-accent/20': open,
+                'border-brand-200 bg-brand-50 text-neutral-900 font-medium hover:border-brand-200': !open && hasSelection(),
+                'border-neutral-200/80 bg-neutral-50 text-neutral-600 hover:border-neutral-300 hover:bg-neutral-100 hover:text-neutral-900': !open && !hasSelection(),
+            }"
         @else
             x-bind:class="{
                 'text-neutral-400': !hasSelection(),
@@ -116,7 +194,7 @@
         <span
             x-ref="labelViewport"
             x-bind:class="labelOverflows && !open ? 'select-label-fade' : ''"
-            class="{{ $isFilter ? 'select-label-viewport block min-w-0 flex-1 sm:flex-none max-w-full sm:max-w-48 overflow-hidden' : 'select-label-viewport block min-w-0 flex-1 overflow-hidden' }}"
+            class="select-label-viewport block min-w-0 flex-1 overflow-hidden"
         >
             <span
                 x-ref="labelText"
@@ -124,7 +202,7 @@
                 x-bind:style="'--select-label-distance: ' + labelScrollDistance"
                 class="block w-max whitespace-nowrap"
                 x-text="currentLabel()"
-            >{{ $placeholder }}</span>
+            >{{ $initialLabel }}</span>
         </span>
         <x-heroicon-m-chevron-down
             class="size-4 shrink-0 text-neutral-400 transition-transform motion-duration-quick"
@@ -135,11 +213,10 @@
     <div
         x-ref="panel"
         popover="manual"
-        x-cloak
-        x-show="open"
-        x-transition.opacity.duration.100ms
+        x-bind:data-direction="upwards ? 'up' : 'down'"
+        x-bind:class="{ 'is-open': open && !closing, 'is-closing': closing }"
         x-bind:style="panelStyle"
-        class="select-panel z-50 overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-lg motion-reduce:transition-none"
+        class="select-panel z-50 overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-lg"
     >
         <div
             x-ref="search"

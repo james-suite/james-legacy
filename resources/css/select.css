@@ -18,6 +18,102 @@
     inset: auto;
 }
 
+.select-panel[popover]:not(:popover-open) {
+    display: none;
+}
+
+.select-panel[popover]::backdrop {
+    background: transparent;
+}
+
+.select-panel[popover] {
+    transform-origin: var(--select-origin-x, 50%) var(--select-origin-y, 0%);
+}
+
+@keyframes select-popover-in-down {
+    from {
+        opacity: 0;
+        transform: translateY(-5px) scale(0.95);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes select-popover-out-down {
+    from {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+
+    to {
+        opacity: 0;
+        transform: translateY(-4px) scale(0.96);
+    }
+}
+
+@keyframes select-popover-in-up {
+    from {
+        opacity: 0;
+        transform: translateY(5px) scale(0.95);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes select-popover-out-up {
+    from {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+
+    to {
+        opacity: 0;
+        transform: translateY(4px) scale(0.96);
+    }
+}
+
+@keyframes select-fade-in {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes select-fade-out {
+    from {
+        opacity: 1;
+    }
+
+    to {
+        opacity: 0;
+    }
+}
+
+.select-panel[popover].is-open[data-direction='down'] {
+    animation: select-popover-in-down 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.select-panel[popover].is-open[data-direction='up'] {
+    animation: select-popover-in-up 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.select-panel[popover].is-closing[data-direction='down'] {
+    animation: select-popover-out-down 100ms cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+.select-panel[popover].is-closing[data-direction='up'] {
+    animation: select-popover-out-up 100ms cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
 .select-search input {
     border: 0 !important;
     border-radius: 0 !important;
@@ -63,6 +159,14 @@
 @media (prefers-reduced-motion: reduce) {
     .select-label-marquee {
         animation: none;
+    }
+
+    .select-panel[popover].is-open {
+        animation: select-fade-in 100ms ease-out;
+    }
+
+    .select-panel[popover].is-closing {
+        animation: select-fade-out 80ms ease-out forwards;
     }
 }
 
