@@ -2,22 +2,23 @@
     lightboxOpen: false,
     imageUrl: '',
     fileName: '',
+    lockToken: 'lightbox-' + Math.random().toString(36).slice(2, 10),
     openLightbox(url, name) {
         this.imageUrl = url;
         this.fileName = name;
         this.lightboxOpen = true;
-        document.body.style.overflow = 'hidden';
+        window.lockAppScroll?.(this.lockToken);
     },
     closeLightbox() {
         this.lightboxOpen = false;
-        document.body.style.overflow = '';
+        window.unlockAppScroll?.(this.lockToken);
     }
 }" {{ $attributes }}>
     {{ $slot }}
 
     <!-- Lightbox Modal -->
     <template x-teleport="body">
-        <div x-show="lightboxOpen" style="display: none; background-color: rgba(0,0,0,0.95);" class="fixed inset-0 z-50 flex flex-col p-4 md:p-8" @keydown.escape.window="closeLightbox">
+        <div x-show="lightboxOpen" style="display: none; background-color: rgba(0,0,0,0.95);" class="fixed inset-0 z-50 flex flex-col p-4 md:p-8 touch-none overscroll-none" @click.self.stop.prevent="closeLightbox" @keydown.escape.window="closeLightbox">
             <!-- Top Bar / Actions -->
             <div class="flex justify-end gap-3 mb-4 shrink-0 z-50">
                 <!-- Download Button -->
@@ -35,7 +36,7 @@
             </div>
 
             <!-- Image Container -->
-            <div class="flex-1 min-h-0 flex items-center justify-center" @click.self="closeLightbox">
+            <div class="flex-1 min-h-0 flex items-center justify-center" @click.self.stop.prevent="closeLightbox">
                 <img :src="imageUrl" :alt="fileName" class="max-w-full max-h-full object-contain rounded-md shadow-2xl" />
             </div>
         </div>

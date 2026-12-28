@@ -60,13 +60,14 @@
     {{-- Command Palette --}}
     <template x-teleport="body">
         <div
-            class="fixed inset-0 z-50 overflow-y-auto p-4 sm:pt-16"
+            class="fixed inset-0 z-50 overflow-y-auto overscroll-contain p-4 sm:pt-16"
             style="display: none;"
             x-show="open"
+            @click.self.stop.prevent="closePalette()"
             @keydown.escape.window="if (open) closePalette()"
         >
             <div
-                class="fixed inset-0 bg-neutral-900/50 transition-opacity"
+                class="fixed inset-0 bg-neutral-900/50 touch-none overscroll-none transition-opacity"
                 aria-hidden="true"
                 x-show="open"
                 x-transition:enter="motion-ease-smooth-out motion-duration-quick"
@@ -75,7 +76,7 @@
                 x-transition:leave="motion-ease-smooth-out motion-duration-quick"
                 x-transition:leave-start="opacity-100"
                 x-transition:leave-end="opacity-0"
-                @click="closePalette()"
+                @click.stop.prevent="closePalette()"
             ></div>
 
             <div
@@ -193,13 +194,14 @@
     {{-- Modal de Atalhos (?) --}}
     <template x-teleport="body">
         <div
-            class="fixed inset-0 z-50 overflow-y-auto p-4 sm:pt-20"
+            class="fixed inset-0 z-50 overflow-y-auto overscroll-contain p-4 sm:pt-20"
             style="display: none;"
             x-show="shortcutsOpen"
+            @click.self.stop.prevent="closeShortcuts()"
             @keydown.escape.window="if (shortcutsOpen) closeShortcuts()"
         >
             <div
-                class="fixed inset-0 bg-neutral-900/50 transition-opacity"
+                class="fixed inset-0 bg-neutral-900/50 touch-none overscroll-none transition-opacity"
                 aria-hidden="true"
                 x-show="shortcutsOpen"
                 x-transition:enter="motion-ease-smooth-out motion-duration-quick"
@@ -208,7 +210,7 @@
                 x-transition:leave="motion-ease-smooth-out motion-duration-quick"
                 x-transition:leave-start="opacity-100"
                 x-transition:leave-end="opacity-0"
-                @click="closeShortcuts()"
+                @click.stop.prevent="closeShortcuts()"
             ></div>
 
             <div

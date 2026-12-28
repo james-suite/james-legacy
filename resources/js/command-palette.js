@@ -29,6 +29,7 @@ export default function jamesCommandPalette({ items, goShortcuts, searchUrl }) {
         destroy() {
             clearTimeout(this.searchTimer);
             clearTimeout(this.gTimer);
+            window.unlockAppScroll?.('command-palette');
         },
 
         normalize(text) {
@@ -201,6 +202,7 @@ export default function jamesCommandPalette({ items, goShortcuts, searchUrl }) {
             this.remoteUnavailable = false;
             this.remoteLoading = false;
             this.open = true;
+            window.lockAppScroll?.('command-palette');
             this.$nextTick(() => {
                 this.$refs.searchInput?.focus();
                 this.$refs.searchInput?.select();
@@ -211,18 +213,21 @@ export default function jamesCommandPalette({ items, goShortcuts, searchUrl }) {
             clearTimeout(this.searchTimer);
             this.searchSeq++;
             this.open = false;
-            this.$nextTick(() => this.previousFocus?.focus?.());
+            window.unlockAppScroll?.('command-palette');
+            this.$nextTick(() => this.previousFocus?.focus?.({ preventScroll: true }));
         },
 
         openShortcuts() {
             this.open = false;
             this.previousFocus = document.activeElement;
             this.shortcutsOpen = true;
+            window.lockAppScroll?.('command-palette');
         },
 
         closeShortcuts() {
             this.shortcutsOpen = false;
-            this.$nextTick(() => this.previousFocus?.focus?.());
+            window.unlockAppScroll?.('command-palette');
+            this.$nextTick(() => this.previousFocus?.focus?.({ preventScroll: true }));
         },
 
         scrollActiveIntoView(includeGroupHeader = false) {
@@ -277,6 +282,7 @@ export default function jamesCommandPalette({ items, goShortcuts, searchUrl }) {
 
         executeItem(item) {
             this.open = false;
+            window.unlockAppScroll?.('command-palette');
             if (item.action === 'toggle-theme') {
                 window.jamesTheme?.toggle();
                 return;

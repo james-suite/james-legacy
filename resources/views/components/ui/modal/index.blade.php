@@ -50,7 +50,7 @@
                  && document.contains(this.previouslyFocused)
                  && ! this.previouslyFocused.hasAttribute('disabled')
              ) {
-                 this.previouslyFocused.focus();
+                 this.previouslyFocused.focus({ preventScroll: true });
              }
          },
          focusInitialElement() {
@@ -86,7 +86,10 @@
          }
      }"
      x-bind:data-modal-state="open ? 'open' : 'closed'"
-     x-effect="document.documentElement.classList.toggle('t-modal-open', document.querySelectorAll('[data-modal-state=open]').length > 0)"
+     x-effect="
+         document.documentElement.classList.toggle('t-modal-open', document.querySelectorAll('[data-modal-state=open]').length > 0);
+         open ? window.lockAppScroll?.(@js('modal-' . $modalId)) : window.unlockAppScroll?.(@js('modal-' . $modalId));
+     "
      @modal-open.window="if ($event.detail === '{{ $name }}') openModal()"
      @modal-close.window="if ($event.detail === '{{ $name }}') closeModal()"
      @keydown.escape.window="closeModal()"
@@ -94,12 +97,12 @@
 >
 
     <template x-teleport="body">
-        <div class="t-modal-scroll fixed inset-0 z-50 w-screen overflow-y-auto"
+        <div class="t-modal-scroll fixed inset-0 z-50 w-screen overflow-y-auto overscroll-contain"
              style="display: none;"
              x-show="open">
             
 
-            <div class="absolute inset-0 bg-neutral-900/50 transition-opacity"
+            <div class="fixed inset-0 bg-neutral-900/50 touch-none overscroll-none transition-opacity"
                  aria-hidden="true"
                  x-show="open"
                  x-transition:enter="motion-ease-smooth-out motion-duration-fast"
@@ -108,11 +111,11 @@
                  x-transition:leave="motion-ease-smooth-out motion-duration-quick"
                  x-transition:leave-start="opacity-100"
                  x-transition:leave-end="opacity-0"
-                 @click="closeModal()"></div>
+                 @click.stop.prevent="closeModal()"></div>
 
 
             <div class="relative z-10 flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0"
-                 @click.self="closeModal()">
+                 @click.self.stop.prevent="closeModal()">
                 <div
                      x-ref="panel"
                      class="relative transform overflow-hidden rounded-xl border border-neutral-200 bg-white text-left transition-all sm:my-8 sm:w-full {{ $maxWidth }}"

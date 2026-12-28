@@ -223,10 +223,10 @@
 
     <!-- Modal -->
     <template x-teleport="body">
-        <div x-show="open" style="display: none;" class="fixed inset-0 z-50 overflow-y-auto" @keydown.escape.window="if (open) closeModal()">
-            <div class="fixed inset-0 bg-neutral-900/50 transition-opacity" @click="closeModal()" x-show="open" x-transition.opacity></div>
+        <div x-show="open" x-effect="open ? window.lockAppScroll?.(@js('tags-' . $selectorId)) : window.unlockAppScroll?.(@js('tags-' . $selectorId))" style="display: none;" class="fixed inset-0 z-50 overflow-y-auto overscroll-contain" @keydown.escape.window="if (open) closeModal()">
+            <div class="fixed inset-0 bg-neutral-900/50 touch-none overscroll-none transition-opacity" @click.stop.prevent="closeModal()" x-show="open" x-transition.opacity></div>
 
-            <div class="flex min-h-full items-center justify-center p-4 text-center sm:p-0">
+            <div class="relative z-10 flex min-h-full items-center justify-center p-4 text-center sm:p-0" @click.self.stop.prevent="closeModal()">
                 <div x-show="open"
                      id="{{ $selectorId }}-dialog"
                      role="dialog"
@@ -264,7 +264,7 @@
                     </div>
 
                     <!-- Tags Grid -->
-                    <div class="min-h-0 flex-1 overflow-y-auto scroll-fade-y bg-white p-6">
+                    <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain touch-pan-y scroll-fade-y bg-white p-6">
                         <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
                             <template x-for="tag in filteredOptions" :key="tag.id">
                                 <div class="relative">

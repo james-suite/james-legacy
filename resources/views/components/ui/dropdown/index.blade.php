@@ -31,6 +31,8 @@
         closing: false,
         rendered: false,
         closeTimer: null,
+        outsideClickHandler: null,
+        lockToken: '{{ $dropdownId }}',
         syncTrigger() {
             const trigger = this.$root.querySelector('button, a');
             if (!trigger) {
@@ -41,11 +43,31 @@
             trigger.setAttribute('aria-expanded', this.open ? 'true' : 'false');
             trigger.setAttribute('aria-controls', '{{ $dropdownId }}');
         },
+        attachOutsideGuard() {
+            this.detachOutsideGuard();
+            this.outsideClickHandler = (event) => {
+                if (this.open && !this.$root.contains(event.target)) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    this.closeMenu();
+                }
+            };
+            window.addEventListener('click', this.outsideClickHandler, true);
+        },
+        detachOutsideGuard() {
+            if (!this.outsideClickHandler) {
+                return;
+            }
+            window.removeEventListener('click', this.outsideClickHandler, true);
+            this.outsideClickHandler = null;
+        },
         openMenu() {
             window.clearTimeout(this.closeTimer);
             this.closing = false;
             this.open = true;
             this.rendered = false;
+            this.attachOutsideGuard();
+            window.lockAppScroll?.(this.lockToken);
 
             this.$nextTick(() => {
                 void this.$refs.menu.offsetWidth;
@@ -61,6 +83,8 @@
                 return;
             }
 
+            this.detachOutsideGuard();
+            window.unlockAppScroll?.(this.lockToken);
             this.open = false;
             this.rendered = false;
             this.closing = true;
@@ -77,10 +101,14 @@
         toggleMenu() {
             this.open ? this.closeMenu() : this.openMenu();
         },
+        destroy() {
+            window.clearTimeout(this.closeTimer);
+            this.detachOutsideGuard();
+            window.unlockAppScroll?.(this.lockToken);
+        },
     }"
     x-init="syncTrigger()"
     x-effect="syncTrigger()"
-    @click.outside="closeMenu()"
     @keydown.escape.prevent.stop="closeMenu()"
     {{ $attributes->merge(['class' => 'relative']) }}
 >

@@ -378,13 +378,6 @@
         overflow: hidden;
     }
 
-    html.t-scroll-lock,
-    html.t-scroll-lock body,
-    html.t-scroll-lock main {
-        overflow: hidden;
-        overscroll-behavior: none;
-    }
-
     html.t-sidebar-open,
     html.t-sidebar-open body {
         overflow: hidden;
@@ -789,4 +782,11 @@
     .pb-mobile-nav {
         padding-bottom: calc(5rem + calc(env(safe-area-inset-bottom, 0px) * 0.45));
     }
+}
+
+html.t-scroll-lock,
+html.t-scroll-lock body,
+html.t-scroll-lock main {
+    overflow: hidden;
+    overscroll-behavior: none;
 }

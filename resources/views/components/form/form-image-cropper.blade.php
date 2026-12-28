@@ -89,23 +89,25 @@
 
     <x-error name="{{ $name }}" />
 
-    <div x-show="isModalOpen" x-transition.opacity x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" @keydown.escape.window="closeModal">
-        <div class="bg-white rounded-xl shadow-xl max-w-2xl w-full overflow-hidden flex flex-col" @click.away="closeModal">
-            <div class="p-4 border-b flex justify-between items-center">
-                <h3 class="font-bold text-neutral-800">Recortar Foto</h3>
-                <button type="button" class="text-neutral-400 hover:text-neutral-600 cursor-pointer" @click="closeModal">
-                    <x-heroicon-o-x-mark class="size-5" />
-                </button>
-            </div>
-            <div class="bg-neutral-100 flex justify-center items-center overflow-hidden h-[60vh]">
-                <img x-ref="cropperImage" class="max-w-full max-h-full block">
-            </div>
-            <div class="p-4 border-t bg-neutral-50 flex justify-end gap-2">
-                <x-button type="button" color="outline" class="bg-white cursor-pointer" @click="closeModal">Cancelar</x-button>
-                <x-button type="button" class="cursor-pointer" @click="applyCrop">
-                    <x-heroicon-o-check class="size-4" /> Cortar e Aplicar
-                </x-button>
+    <template x-teleport="body">
+        <div x-show="isModalOpen" x-effect="isModalOpen ? window.lockAppScroll?.('image-cropper') : window.unlockAppScroll?.('image-cropper')" x-transition.opacity x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 touch-none overscroll-none" @click.self.stop.prevent="closeModal" @keydown.escape.window="closeModal">
+            <div class="bg-white rounded-xl shadow-xl max-w-2xl w-full overflow-hidden flex flex-col">
+                <div class="p-4 border-b flex justify-between items-center">
+                    <h3 class="font-bold text-neutral-800">Recortar Foto</h3>
+                    <button type="button" class="text-neutral-400 hover:text-neutral-600 cursor-pointer" @click="closeModal">
+                        <x-heroicon-o-x-mark class="size-5" />
+                    </button>
+                </div>
+                <div class="bg-neutral-100 flex justify-center items-center overflow-hidden h-[60vh]">
+                    <img x-ref="cropperImage" class="max-w-full max-h-full block">
+                </div>
+                <div class="p-4 border-t bg-neutral-50 flex justify-end gap-2">
+                    <x-button type="button" color="outline" class="bg-white cursor-pointer" @click="closeModal">Cancelar</x-button>
+                    <x-button type="button" class="cursor-pointer" @click="applyCrop">
+                        <x-heroicon-o-check class="size-4" /> Cortar e Aplicar
+                    </x-button>
+                </div>
             </div>
         </div>
-    </div>
+    </template>
 </div>
