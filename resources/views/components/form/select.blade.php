@@ -117,8 +117,8 @@
         selectId: @js($selectId),
     })"
     x-modelable="value"
-    x-on:click.outside="close(false)"
-    x-on:keydown.escape.stop.prevent="if (open) close()"
+    x-on:click.outside="if (open && !closing) close(false)"
+    x-on:keydown.escape.stop.prevent="if (open && !closing) close(true)"
     x-on:keydown="handleKeydown($event)"
 >
     @if ($creatable && $name)
@@ -214,7 +214,7 @@
         x-ref="panel"
         popover="manual"
         x-bind:data-direction="upwards ? 'up' : 'down'"
-        x-bind:class="{ 'is-open': open && !closing, 'is-closing': closing }"
+        x-bind:class="{ 'is-open': visible, 'is-closing': closing }"
         x-bind:style="panelStyle"
         class="select-panel z-50"
     >

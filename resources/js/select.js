@@ -19,14 +19,17 @@ export default function jamesSelect({
         selectId,
         query: '',
         open: false,
+        visible: false,
         closing: false,
         closeTimer: null,
+        transitionGen: 0,
         upwards: false,
         panelStyle: '',
         listMaxHeight: '15rem',
         isMobile: false,
         bodyScrollLocked: false,
         prevBodyOverflow: '',
+        prevHtmlOverflow: '',
         prevHtmlOverscroll: '',
         repositionHandler: null,
         viewportHandler: null,
@@ -123,6 +126,13 @@ export default function jamesSelect({
 
         detectMobile() {
             return typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches;
+        },
+
+        closeDuration() {
+            if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                return 100;
+            }
+            return this.isMobile ? 240 : 200;
         },
 
         sheetTitle() {
@@ -301,7 +311,9 @@ export default function jamesSelect({
                 return;
             }
             this.prevBodyOverflow = document.body.style.overflow;
+            this.prevHtmlOverflow = document.documentElement.style.overflow;
             this.prevHtmlOverscroll = document.documentElement.style.overscrollBehavior;
+            document.documentElement.style.overflow = 'hidden';
             document.body.style.overflow = 'hidden';
             document.documentElement.style.overscrollBehavior = 'none';
             this.bodyScrollLocked = true;
@@ -311,6 +323,7 @@ export default function jamesSelect({
             if (!this.bodyScrollLocked || typeof document === 'undefined') {
                 return;
             }
+            document.documentElement.style.overflow = this.prevHtmlOverflow ?? '';
             document.body.style.overflow = this.prevBodyOverflow ?? '';
             document.documentElement.style.overscrollBehavior = this.prevHtmlOverscroll ?? '';
             this.bodyScrollLocked = false;
@@ -416,8 +429,31 @@ export default function jamesSelect({
             if (this.isDisabled) {
                 return;
             }
+            const gen = ++this.transitionGen;
             clearTimeout(this.closeTimer);
+
+            if (this.open && this.closing) {
+                this.closing = false;
+                this.isMobile = this.detectMobile();
+                this.lockBodyScroll();
+                this.positionPanel();
+                this.attachPositionListeners();
+                this.visible = true;
+                const focusTarget = this.isMobile || !this.isSearchable ? this.$refs.list : this.$refs.searchInput;
+                requestAnimationFrame(() => {
+                    if (gen === this.transitionGen && this.open && !this.closing) {
+                        focusTarget?.focus?.({ preventScroll: true });
+                    }
+                });
+                return;
+            }
+
+            if (this.open) {
+                return;
+            }
+
             this.closing = false;
+            this.visible = false;
             this.isMobile = this.detectMobile();
             this.syncOptionsFromNative();
             this.positionPanel();
@@ -425,6 +461,9 @@ export default function jamesSelect({
             this.open = true;
 
             this.$nextTick(() => {
+                if (gen !== this.transitionGen || !this.open || this.closing) {
+                    return;
+                }
                 try {
                     if (
                         this.$refs.panel &&
@@ -435,6 +474,8 @@ export default function jamesSelect({
                     }
                 } catch {}
 
+                // Commit hidden starting frame before toggling .is-open so CSS transitions run on first open.
+                void this.$refs.panel?.offsetHeight;
                 this.positionPanel();
                 this.attachPositionListeners();
 
@@ -445,7 +486,11 @@ export default function jamesSelect({
 
                 const focusTarget = this.isMobile || !this.isSearchable ? this.$refs.list : this.$refs.searchInput;
                 requestAnimationFrame(() => {
+                    if (gen !== this.transitionGen || !this.open || this.closing) {
+                        return;
+                    }
                     this.positionPanel();
+                    this.visible = true;
                     focusTarget?.focus?.({ preventScroll: true });
                     if (selectedIdx >= 0) {
                         const el = document.getElementById(entries[selectedIdx].id);
@@ -455,7 +500,10 @@ export default function jamesSelect({
             });
         },
 
-        finishClose(refocus = true) {
+        finishClose(refocus = true, gen = this.transitionGen) {
+            if (gen !== this.transitionGen) {
+                return;
+            }
             try {
                 if (
                     this.$refs.panel &&
@@ -469,6 +517,7 @@ export default function jamesSelect({
             this.$refs.panel?.style.removeProperty('--select-vv-height');
             this.$refs.panel?.style.removeProperty('--select-vv-top');
             this.open = false;
+            this.visible = false;
             this.closing = false;
             this.query = '';
             if (refocus) {
@@ -480,11 +529,13 @@ export default function jamesSelect({
             if (!this.open || this.closing) {
                 return;
             }
+            const gen = ++this.transitionGen;
             this.detachPositionListeners();
             this.closing = true;
+            this.visible = false;
             clearTimeout(this.closeTimer);
-            const duration = this.isMobile ? 180 : 100;
-            this.closeTimer = setTimeout(() => this.finishClose(refocus), duration);
+            const duration = this.closeDuration();
+            this.closeTimer = setTimeout(() => this.finishClose(refocus, gen), duration);
         },
 
         move(direction) {
