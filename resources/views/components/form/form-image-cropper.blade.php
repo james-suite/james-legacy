@@ -11,6 +11,7 @@
     previewUrl: {{ $previewUrl ? Js::from($previewUrl) : 'null' }},
     isModalOpen: false,
     cropper: null,
+    objectUrl: null,
     fileSelected(event) {
         const file = event.target.files[0];
         if (!file) return;
@@ -28,10 +29,26 @@
                 if (this.cropper) {
                     this.cropper.destroy();
                 }
+
                 this.cropper = new Cropper(this.$refs.cropperImage, {
-                    aspectRatio: 1,
-                    viewMode: 1,
-                    autoCropArea: 1,
+                    template: `<cropper-canvas background style=&quot;width: 100%; height: 100%;&quot;>
+                        <cropper-image rotatable scalable translatable></cropper-image>
+                        <cropper-shade hidden></cropper-shade>
+                        <cropper-handle action=&quot;select&quot; plain></cropper-handle>
+                        <cropper-selection initial-coverage=&quot;1&quot; aspect-ratio=&quot;1&quot; movable resizable>
+                            <cropper-grid role=&quot;grid&quot; bordered covered></cropper-grid>
+                            <cropper-crosshair centered></cropper-crosshair>
+                            <cropper-handle action=&quot;move&quot; theme-color=&quot;rgba(255, 255, 255, 0.35)&quot;></cropper-handle>
+                            <cropper-handle action=&quot;n-resize&quot;></cropper-handle>
+                            <cropper-handle action=&quot;e-resize&quot;></cropper-handle>
+                            <cropper-handle action=&quot;s-resize&quot;></cropper-handle>
+                            <cropper-handle action=&quot;w-resize&quot;></cropper-handle>
+                            <cropper-handle action=&quot;ne-resize&quot;></cropper-handle>
+                            <cropper-handle action=&quot;nw-resize&quot;></cropper-handle>
+                            <cropper-handle action=&quot;se-resize&quot;></cropper-handle>
+                            <cropper-handle action=&quot;sw-resize&quot;></cropper-handle>
+                        </cropper-selection>
+                    </cropper-canvas>`,
                 });
             });
         };
@@ -47,20 +64,31 @@
             this.$refs.fileInput.value = '';
         }
     },
-    applyCrop() {
+    async applyCrop() {
         if (!this.cropper) return;
 
-        this.cropper.getCroppedCanvas({
+        const selection = this.cropper.getCropperSelection();
+        if (!selection) return;
+
+        const canvas = await selection.$toCanvas({
             width: 500,
-            height: 500
-        }).toBlob((blob) => {
+            height: 500,
+        });
+
+        canvas.toBlob((blob) => {
+            if (!blob) return;
+
             const file = new File([blob], 'avatar.webp', { type: 'image/webp' });
 
             const dataTransfer = new DataTransfer();
             dataTransfer.items.add(file);
             this.$refs.fileInput.files = dataTransfer.files;
 
-            this.previewUrl = URL.createObjectURL(blob);
+            if (this.objectUrl) {
+                URL.revokeObjectURL(this.objectUrl);
+            }
+            this.objectUrl = URL.createObjectURL(blob);
+            this.previewUrl = this.objectUrl;
             this.closeModal(false);
         }, 'image/webp', 0.9);
     }

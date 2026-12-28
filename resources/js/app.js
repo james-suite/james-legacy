@@ -28,10 +28,7 @@ window.loadEasyMDE = () => {
 };
 
 window.loadCropper = () => {
-    cropperLoader ??= Promise.all([
-        import('cropperjs'),
-        import('cropperjs/dist/cropper.css'),
-    ]).then(([module]) => module.default);
+    cropperLoader ??= import('cropperjs').then((module) => module.default);
 
     return cropperLoader;
 };
