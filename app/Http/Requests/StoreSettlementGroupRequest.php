@@ -90,21 +90,25 @@ class StoreSettlementGroupRequest extends FormRequest
                     fn (array $contact): int => $this->amountToCents($contact['amount']),
                     $validated['contacts'],
                 );
-
-                if ($myAmountCents + array_sum($contactAmounts) !== $totalCents) {
-                    $validator->errors()->add('total_amount', 'A soma das partes deve ser igual ao valor total.');
-
-                    return;
-                }
+                $includeMe = array_key_exists('include_me', $validated) ? (bool) $validated['include_me'] : true;
 
                 if ($validated['mode'] !== 'equal') {
+                    if ($myAmountCents + array_sum($contactAmounts) !== $totalCents) {
+                        $validator->errors()->add('total_amount', 'A soma das partes deve ser igual ao valor total.');
+                    }
+
                     return;
                 }
 
-                $includeMe = array_key_exists('include_me', $validated) ? (bool) $validated['include_me'] : true;
                 $contactCount = count($contactAmounts);
 
                 if ($includeMe) {
+                    if ($myAmountCents + array_sum($contactAmounts) !== $totalCents) {
+                        $validator->errors()->add('total_amount', 'A soma das partes deve ser igual ao valor total.');
+
+                        return;
+                    }
+
                     $contactShareCents = intdiv($totalCents, $contactCount + 1);
                     $expectedMyAmountCents = $totalCents - ($contactShareCents * $contactCount);
 
@@ -125,12 +129,9 @@ class StoreSettlementGroupRequest extends FormRequest
                     $validator->errors()->add('my_amount', 'A sua parte deve ser zero quando você não participa do consumo.');
                 }
 
-                $baseShareCents = intdiv($totalCents, $contactCount);
-                $remainderCents = $totalCents % $contactCount;
+                $expectedContactCents = intdiv($totalCents + $contactCount - 1, $contactCount);
 
                 foreach ($contactAmounts as $index => $amountCents) {
-                    $expectedContactCents = $baseShareCents + ($index < $remainderCents ? 1 : 0);
-
                     if ($amountCents !== $expectedContactCents) {
                         $validator->errors()->add("contacts.$index.amount", 'O valor não corresponde à divisão igual.');
                     }

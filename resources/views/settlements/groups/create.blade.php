@@ -159,10 +159,9 @@
                     return;
                 }
                 let totalCents = Math.round(total * 100);
-                let baseCents = Math.floor(totalCents / this.contacts.length);
-                let remainderCents = totalCents % this.contacts.length;
-                this.contacts.forEach((c, index) => {
-                    c.amount = ((baseCents + (index < remainderCents ? 1 : 0)) / 100).toFixed(2);
+                let share = (Math.ceil(totalCents / this.contacts.length) / 100).toFixed(2);
+                this.contacts.forEach((c) => {
+                    c.amount = share;
                 });
                 this.myAmount = '0.00';
             }

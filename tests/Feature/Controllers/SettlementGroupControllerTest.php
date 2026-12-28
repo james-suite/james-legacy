@@ -161,27 +161,37 @@ it('rejects equal divisions that do not follow the ui cent remainder policy', fu
     ])->assertSessionHasErrors(['my_amount', 'contacts.0.amount']);
 });
 
-it('allows equal divisions without including the authenticated user', function () {
-    $contacts = Contact::factory()->count(3)->create();
+it('rounds equal shares up so all contacts owe the same amount when include_me is false while keeping exact transaction total', function () {
+    FinancialTag::factory()->create([
+        'id' => FinancialTag::REEMBOLSO_ID,
+        'name' => 'Reembolso',
+    ]);
+    $contacts = Contact::factory()->count(9)->create();
+    $account = FinancialAccount::factory()->create();
 
     $this->post(route('settlements.groups.store'), [
-        'description' => 'Jantar dos amigos',
-        'total_amount' => '100.00',
-        'date' => '2023-01-01',
+        'description' => 'Fernet',
+        'total_amount' => '30.00',
+        'date' => '2026-12-28',
         'mode' => 'equal',
         'include_me' => false,
         'my_amount' => '0.00',
-        'create_transaction' => false,
-        'contacts' => [
-            ['id' => $contacts[0]->id, 'amount' => '33.34'],
-            ['id' => $contacts[1]->id, 'amount' => '33.33'],
-            ['id' => $contacts[2]->id, 'amount' => '33.33'],
-        ],
+        'create_transaction' => true,
+        'targetType' => 'account',
+        'financial_account_id' => $account->id,
+        'contacts' => $contacts->map(fn (Contact $contact): array => [
+            'id' => $contact->id,
+            'amount' => '3.34',
+        ])->all(),
     ])->assertRedirect(route('settlements.index'));
 
     $group = SettlementGroup::query()->sole();
+    $transaction = $group->financialTransaction;
 
-    expect($group->settlements()->orderBy('id')->pluck('amount')->all())->toEqual([33.34, 33.33, 33.33]);
+    expect($group->total_amount)->toBe(30.0)
+        ->and($group->settlements()->pluck('amount')->all())->toEqual(array_fill(0, 9, 3.34))
+        ->and($transaction->amount)->toEqual(30.0)
+        ->and(round((float) $transaction->items()->sum('total'), 2))->toBe(30.0);
 });
 
 it('skips creating a zero-value personal item when include_me is false', function () {

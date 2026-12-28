@@ -209,15 +209,25 @@ class SettlementGroupService
         }
 
         // Items: one per contact (tagged with Reembolso)
-        foreach ($validated['contacts'] as $contactData) {
+        $includeMe = array_key_exists('include_me', $validated) ? (bool) $validated['include_me'] : true;
+        $useExactItemBreakdown = $validated['mode'] === 'equal' && ! $includeMe;
+        $totalCents = $this->amountToCents($validated['total_amount']);
+        $contactCount = count($validated['contacts']);
+        $baseItemCents = $useExactItemBreakdown ? intdiv($totalCents, $contactCount) : 0;
+        $remainderItemCents = $useExactItemBreakdown ? ($totalCents % $contactCount) : 0;
+
+        foreach (array_values($validated['contacts']) as $index => $contactData) {
             $contact = Contact::findOrFail($contactData['id']);
+            $itemAmount = $useExactItemBreakdown
+                ? ($baseItemCents + ($index < $remainderItemCents ? 1 : 0)) / 100
+                : $contactData['amount'];
 
             $contactItem = FinancialTransactionItem::create([
                 'financial_transaction_id' => $transaction->id,
                 'description' => $contact->name,
                 'quantity' => 1,
-                'unit_price' => $contactData['amount'],
-                'total' => $contactData['amount'],
+                'unit_price' => $itemAmount,
+                'total' => $itemAmount,
             ]);
 
             $contactItem->tags()->attach(FinancialTag::REEMBOLSO_ID, ['is_primary' => true]);
@@ -272,18 +282,23 @@ class SettlementGroupService
             throw new InvalidArgumentException('Os valores da divisão devem ser positivos.');
         }
 
-        if ($myAmountCents + array_sum($contactAmounts) !== $totalCents) {
-            throw new InvalidArgumentException('A soma das partes deve ser igual ao valor total.');
-        }
+        $includeMe = array_key_exists('include_me', $validated) ? (bool) $validated['include_me'] : true;
 
         if ($validated['mode'] !== 'equal') {
+            if ($myAmountCents + array_sum($contactAmounts) !== $totalCents) {
+                throw new InvalidArgumentException('A soma das partes deve ser igual ao valor total.');
+            }
+
             return;
         }
 
-        $includeMe = array_key_exists('include_me', $validated) ? (bool) $validated['include_me'] : true;
         $contactCount = count($contactAmounts);
 
         if ($includeMe) {
+            if ($myAmountCents + array_sum($contactAmounts) !== $totalCents) {
+                throw new InvalidArgumentException('A soma das partes deve ser igual ao valor total.');
+            }
+
             $contactShareCents = intdiv($totalCents, $contactCount + 1);
             $expectedMyAmountCents = $totalCents - ($contactShareCents * $contactCount);
 
@@ -299,12 +314,9 @@ class SettlementGroupService
             throw new InvalidArgumentException('Os valores não correspondem à divisão igual.');
         }
 
-        $baseShareCents = intdiv($totalCents, $contactCount);
-        $remainderCents = $totalCents % $contactCount;
+        $expectedContactCents = intdiv($totalCents + $contactCount - 1, $contactCount);
 
-        foreach ($contactAmounts as $index => $amountCents) {
-            $expectedContactCents = $baseShareCents + ($index < $remainderCents ? 1 : 0);
-
+        foreach ($contactAmounts as $amountCents) {
             if ($amountCents !== $expectedContactCents) {
                 throw new InvalidArgumentException('Os valores não correspondem à divisão igual.');
             }
