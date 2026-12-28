@@ -36,6 +36,28 @@ window.loadCropper = () => {
     return cropperLoader;
 };
 
+const scrollLockTokens = new Set();
+
+const syncScrollLock = () => {
+    document.documentElement.classList.toggle('t-scroll-lock', scrollLockTokens.size > 0);
+};
+
+window.lockAppScroll = (token) => {
+    if (!token) {
+        return;
+    }
+    scrollLockTokens.add(token);
+    syncScrollLock();
+};
+
+window.unlockAppScroll = (token) => {
+    if (!token) {
+        return;
+    }
+    scrollLockTokens.delete(token);
+    syncScrollLock();
+};
+
 window.Alpine = Alpine;
 
 Alpine.data('nfceImport', nfceImport);

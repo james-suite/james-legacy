@@ -1,8 +1,12 @@
 @props(['unreadNotificationCount' => 0])
 
-<div x-data="{ sheet: null }" @keydown.escape.window="sheet = null">
+<div
+    x-data="{ sheet: null }"
+    x-effect="sheet !== null ? window.lockAppScroll?.('mobile-bottom-nav') : window.unlockAppScroll?.('mobile-bottom-nav')"
+    @keydown.escape.window="sheet = null"
+>
     <div
-        class="fixed inset-0 z-40 bg-neutral-950/40 dark:bg-neutral-950/65 lg:hidden"
+        class="fixed inset-0 z-40 bg-neutral-950/40 dark:bg-neutral-950/65 touch-none overscroll-none lg:hidden"
         x-show="sheet !== null"
         x-cloak
         x-transition:enter="transition-opacity motion-duration-fast motion-ease-smooth-out"
@@ -11,11 +15,11 @@
         x-transition:leave="transition-opacity motion-duration-quick motion-ease-smooth-out"
         x-transition:leave-start="opacity-100"
         x-transition:leave-end="opacity-0"
-        @click="sheet = null"
+        @click.stop.prevent="sheet = null"
     ></div>
 
     <div
-        class="fixed inset-x-2 z-40 max-h-96 overflow-y-auto rounded-xl border border-neutral-300 bg-white p-3 shadow-lg lg:hidden"
+        class="fixed inset-x-2 z-40 max-h-96 overflow-y-auto overscroll-contain touch-pan-y rounded-xl border border-neutral-300 bg-white p-3 shadow-lg lg:hidden"
         style="bottom: calc(4.25rem + max(0.25rem, calc(env(safe-area-inset-bottom, 0px) * 0.45)));"
         role="dialog"
         aria-label="Criar novo"
@@ -73,7 +77,7 @@
     </div>
 
     <div
-        class="fixed inset-x-2 z-40 max-h-96 overflow-y-auto rounded-xl border border-neutral-300 bg-white p-3 shadow-lg lg:hidden"
+        class="fixed inset-x-2 z-40 max-h-96 overflow-y-auto overscroll-contain touch-pan-y rounded-xl border border-neutral-300 bg-white p-3 shadow-lg lg:hidden"
         style="bottom: calc(4.25rem + max(0.25rem, calc(env(safe-area-inset-bottom, 0px) * 0.45)));"
         role="dialog"
         aria-label="Mais módulos"

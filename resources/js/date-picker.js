@@ -956,8 +956,8 @@ export default function jamesDatePicker({
             if (!this.isMobile || this.bodyScrollLocked || typeof document === 'undefined') {
                 return;
             }
-            this.prevBodyOverflow = document.body.style.overflow;
-            document.body.style.overflow = 'hidden';
+            this.scrollLockToken ??= `date-picker-${Math.random().toString(36).slice(2, 10)}`;
+            window.lockAppScroll?.(this.scrollLockToken);
             this.bodyScrollLocked = true;
         },
 
@@ -965,7 +965,7 @@ export default function jamesDatePicker({
             if (!this.bodyScrollLocked || typeof document === 'undefined') {
                 return;
             }
-            document.body.style.overflow = this.prevBodyOverflow ?? '';
+            window.unlockAppScroll?.(this.scrollLockToken);
             this.bodyScrollLocked = false;
         },
 

@@ -28,9 +28,6 @@ export default function jamesSelect({
         listMaxHeight: '15rem',
         isMobile: false,
         bodyScrollLocked: false,
-        prevBodyOverflow: '',
-        prevHtmlOverflow: '',
-        prevHtmlOverscroll: '',
         repositionHandler: null,
         viewportHandler: null,
         activeKey: '',
@@ -310,12 +307,7 @@ export default function jamesSelect({
             if (!this.isMobile || this.bodyScrollLocked || typeof document === 'undefined') {
                 return;
             }
-            this.prevBodyOverflow = document.body.style.overflow;
-            this.prevHtmlOverflow = document.documentElement.style.overflow;
-            this.prevHtmlOverscroll = document.documentElement.style.overscrollBehavior;
-            document.documentElement.style.overflow = 'hidden';
-            document.body.style.overflow = 'hidden';
-            document.documentElement.style.overscrollBehavior = 'none';
+            window.lockAppScroll?.(`select-${this.selectId}`);
             this.bodyScrollLocked = true;
         },
 
@@ -323,9 +315,7 @@ export default function jamesSelect({
             if (!this.bodyScrollLocked || typeof document === 'undefined') {
                 return;
             }
-            document.documentElement.style.overflow = this.prevHtmlOverflow ?? '';
-            document.body.style.overflow = this.prevBodyOverflow ?? '';
-            document.documentElement.style.overscrollBehavior = this.prevHtmlOverscroll ?? '';
+            window.unlockAppScroll?.(`select-${this.selectId}`);
             this.bodyScrollLocked = false;
         },
 

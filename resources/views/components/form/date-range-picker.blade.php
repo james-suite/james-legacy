@@ -128,7 +128,7 @@
         class="date-panel z-50"
     >
         <div
-            class="date-sheet-backdrop fixed inset-0 bg-neutral-950/50 touch-none md:hidden"
+            class="date-sheet-backdrop fixed inset-0 bg-neutral-950/50 touch-none overscroll-none md:hidden"
             x-on:click.stop.prevent="close(false)"
             aria-hidden="true"
         ></div>
@@ -137,7 +137,7 @@
             role="dialog"
             aria-label="Selecionar período"
             x-bind:aria-modal="isMobile ? 'true' : null"
-            class="date-sheet-surface relative z-10 flex w-full flex-col overflow-hidden rounded-t-xl border border-neutral-200 bg-white shadow-lg md:rounded-xl"
+            class="date-sheet-surface relative z-10 flex w-full flex-col overflow-hidden overscroll-contain rounded-t-xl border border-neutral-200 bg-white shadow-lg md:rounded-xl"
         >
         {{-- Resumo vivo e alternância Período / Dia único --}}
         <div class="flex shrink-0 flex-col gap-2 border-b border-neutral-100 bg-neutral-50 px-3.5 py-2.5 md:py-2">

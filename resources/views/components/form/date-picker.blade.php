@@ -122,7 +122,7 @@
         class="date-panel z-50"
     >
         <div
-            class="date-sheet-backdrop fixed inset-0 bg-neutral-950/50 touch-none md:hidden"
+            class="date-sheet-backdrop fixed inset-0 bg-neutral-950/50 touch-none overscroll-none md:hidden"
             x-on:click.stop.prevent="close(false)"
             aria-hidden="true"
         ></div>
@@ -131,7 +131,7 @@
             role="dialog"
             aria-label="Selecionar data"
             x-bind:aria-modal="isMobile ? 'true' : null"
-            class="date-sheet-surface relative z-10 w-full overflow-y-auto rounded-t-xl border border-neutral-200 bg-white p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-lg md:rounded-xl md:pb-3"
+            class="date-sheet-surface relative z-10 w-full overflow-y-auto overscroll-contain touch-pan-y rounded-t-xl border border-neutral-200 bg-white p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-lg md:rounded-xl md:pb-3"
         >
         {{-- Cabeçalho mobile do bottom sheet --}}
         <div class="mb-2 flex items-center justify-between border-b border-neutral-100 pb-2 md:hidden">
