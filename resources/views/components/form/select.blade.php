@@ -189,12 +189,12 @@
                 'border-neutral-200 hover:border-neutral-300': !missing && (errorCleared || !hasInitialError),
             }"
         @endif
-        x-on:click="open ? close() : show()"
+        x-on:click="open && !closing ? close(true) : show()"
     >
         <span
             x-ref="labelViewport"
             x-bind:class="labelOverflows && !open ? 'select-label-fade' : ''"
-            class="select-label-viewport block min-w-0 flex-1 overflow-hidden"
+            class="select-label-viewport block min-w-0 flex-1 overflow-hidden select-none"
         >
             <span
                 x-ref="labelText"
@@ -206,7 +206,7 @@
         </span>
         <x-heroicon-m-chevron-down
             class="size-4 shrink-0 text-neutral-400 transition-transform motion-duration-quick"
-            x-bind:class="open ? 'rotate-180' : ''"
+            x-bind:class="open && !closing ? 'rotate-180' : ''"
         />
     </button>
 
@@ -216,106 +216,131 @@
         x-bind:data-direction="upwards ? 'up' : 'down'"
         x-bind:class="{ 'is-open': open && !closing, 'is-closing': closing }"
         x-bind:style="panelStyle"
-        class="select-panel z-50 overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-lg"
+        class="select-panel z-50"
     >
         <div
-            x-ref="search"
-            x-show="isSearchable"
-            class="select-search flex items-center gap-2 border-b border-neutral-200 px-3 py-2"
-            x-on:input="activeIndex = -1"
-        >
-            <x-heroicon-m-magnifying-glass class="size-4 shrink-0 text-neutral-400" />
-            <input
-                x-ref="searchInput"
-                x-model="query"
-                type="text"
-                autocomplete="off"
-                :maxlength="maxLength"
-                :placeholder="creatable ? 'Buscar ou digitar nova opção…' : 'Buscar opção…'"
-                aria-label="Buscar opção"
-                role="combobox"
-                aria-autocomplete="list"
-                x-bind:aria-expanded="open"
-                aria-controls="{{ $selectId }}-list"
-                x-bind:aria-activedescendant="activeOptionId()"
-                class="w-full min-w-0 bg-transparent text-sm text-neutral-900 placeholder:text-neutral-400 outline-none"
-            />
-        </div>
+            class="select-sheet-backdrop fixed inset-0 bg-neutral-950/50 touch-none md:hidden"
+            x-on:click.stop.prevent="close(true)"
+            aria-hidden="true"
+        ></div>
 
         <div
-            id="{{ $selectId }}-list"
-            x-ref="list"
-            data-select-list
-            role="listbox"
-            tabindex="-1"
-            x-bind:aria-activedescendant="activeOptionId()"
-            x-bind:style="'max-height: ' + listMaxHeight"
-            class="select-options overflow-y-auto p-1 outline-none"
+            x-bind:role="isMobile ? 'dialog' : null"
+            x-bind:aria-modal="isMobile ? 'true' : null"
+            x-bind:aria-label="isMobile ? sheetTitle() : null"
+            class="select-sheet-surface relative z-10 flex w-full flex-col overflow-hidden rounded-t-xl border border-neutral-200 bg-white pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-lg md:rounded-xl md:pb-0"
         >
-            <template x-for="(group, groupIdx) in filteredGroups()" :key="group.label || ('__ungrouped_' + groupIdx)">
-                <div :class="groupIdx === 0 ? '' : 'mt-1.5 border-t border-neutral-100 pt-1.5'">
-                    <div
-                        x-show="group.label"
-                        class="px-2.5 py-1 text-xxs font-semibold uppercase tracking-wider text-neutral-400"
-                        x-text="group.label"
-                    ></div>
-                    <template x-for="opt in group.items" :key="opt.key">
-                        <button
-                            type="button"
-                            role="option"
-                            tabindex="-1"
-                            data-select-option
-                            :id="opt.id"
-                            :disabled="opt.disabled"
-                            :aria-selected="String(value) === opt.value"
-                            :class="{
-                                'bg-brand-50 text-brand-700 font-medium': activeKey === opt.key,
-                                'text-neutral-700 hover:bg-neutral-100': activeKey !== opt.key && !opt.disabled,
-                                'opacity-40 cursor-not-allowed text-neutral-400': opt.disabled,
-                            }"
-                            class="flex w-full min-w-0 items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-start text-sm outline-none cursor-pointer transition-colors motion-duration-quick"
-                            x-on:focus="activeKey = opt.key"
-                            x-on:mouseenter="if (!opt.disabled) activeKey = opt.key"
-                            x-on:click="if (!opt.disabled) choose(opt.value)"
-                        >
-                            <span class="min-w-0 whitespace-normal wrap-break-word" x-text="opt.label"></span>
-                            <span class="flex size-4 shrink-0 items-center justify-center">
-                                <x-heroicon-m-check
-                                    class="size-4 text-accent"
-                                    x-show="String(value) === opt.value && !opt.isCreate"
-                                />
-                            </span>
-                        </button>
-                    </template>
-                </div>
-            </template>
+            <div class="flex shrink-0 items-center justify-between gap-2 border-b border-neutral-100 py-1.5 pl-4 pr-1.5 md:hidden">
+                <span class="min-w-0 truncate text-sm font-semibold text-neutral-900" x-text="sheetTitle()"></span>
+                <button
+                    type="button"
+                    x-on:click="close(true)"
+                    aria-label="Fechar"
+                    class="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-lg text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 active:scale-95 transition-colors motion-duration-quick"
+                >
+                    <x-heroicon-m-x-mark class="size-5" />
+                </button>
+            </div>
 
-            <button
-                type="button"
-                role="option"
-                tabindex="-1"
-                data-select-option
-                data-select-create
-                x-show="canCreate()"
-                x-cloak
-                :id="selectId + '-create'"
-                :aria-selected="String(value) === query.trim()"
-                :class="activeKey === '__create__' ? 'bg-brand-50 text-brand-700 font-medium' : 'text-neutral-700 hover:bg-neutral-100'"
-                class="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-start text-sm outline-none cursor-pointer transition-colors motion-duration-quick"
-                x-on:focus="activeKey = '__create__'"
-                x-on:mouseenter="activeKey = '__create__'"
-                x-on:click="choose(query.trim())"
+            <div
+                x-ref="search"
+                x-show="isSearchable"
+                class="select-search flex shrink-0 items-center gap-2 border-b border-neutral-200 px-3.5 py-2.5 md:px-3 md:py-2"
+                x-on:input="activeIndex = -1"
             >
-                <x-heroicon-m-plus class="size-4 shrink-0 text-accent" />
-                <span class="min-w-0 wrap-break-word">Usar “<span x-text="query.trim()"></span>”</span>
-            </button>
+                <x-heroicon-m-magnifying-glass class="size-5 shrink-0 text-neutral-400 md:size-4" />
+                <input
+                    x-ref="searchInput"
+                    x-model="query"
+                    type="text"
+                    autocomplete="off"
+                    :maxlength="maxLength"
+                    :placeholder="creatable ? 'Buscar ou digitar nova opção…' : 'Buscar opção…'"
+                    aria-label="Buscar opção"
+                    role="combobox"
+                    aria-autocomplete="list"
+                    x-bind:aria-expanded="open"
+                    aria-controls="{{ $selectId }}-list"
+                    x-bind:aria-activedescendant="activeOptionId()"
+                    class="w-full min-w-0 bg-transparent text-base md:text-sm text-neutral-900 placeholder:text-neutral-400 outline-none"
+                />
+            </div>
 
-            <p
-                x-cloak
-                x-show="flatVisibleOptions().length === 0 && !canCreate()"
-                class="px-3 py-3 text-center text-sm text-neutral-500"
-                role="status"
-            >{{ $empty }}</p>
+            <div
+                id="{{ $selectId }}-list"
+                x-ref="list"
+                data-select-list
+                role="listbox"
+                tabindex="-1"
+                x-bind:aria-activedescendant="activeOptionId()"
+                x-bind:style="isMobile ? '' : ('max-height: ' + listMaxHeight)"
+                class="select-options min-h-0 flex-1 overflow-y-auto overscroll-contain touch-pan-y p-1.5 md:p-1 outline-none"
+            >
+                <template x-for="(group, groupIdx) in filteredGroups()" :key="group.label || ('__ungrouped_' + groupIdx)">
+                    <div :class="groupIdx === 0 ? '' : 'mt-1.5 border-t border-neutral-100 pt-1.5'">
+                        <div
+                            x-show="group.label"
+                            class="px-3 py-1.5 md:px-2.5 md:py-1 text-xxs font-semibold uppercase tracking-wider text-neutral-400"
+                            x-text="group.label"
+                        ></div>
+                        <template x-for="opt in group.items" :key="opt.key">
+                            <button
+                                type="button"
+                                role="option"
+                                tabindex="-1"
+                                data-select-option
+                                :id="opt.id"
+                                :disabled="opt.disabled"
+                                :aria-selected="String(value) === opt.value"
+                                :class="{
+                                    'bg-brand-50 text-brand-700 font-medium': activeKey === opt.key,
+                                    'text-neutral-700 hover:bg-neutral-100': activeKey !== opt.key && !opt.disabled,
+                                    'opacity-40 cursor-not-allowed text-neutral-400': opt.disabled,
+                                }"
+                                class="flex min-h-11 w-full min-w-0 select-none items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-start text-sm outline-none cursor-pointer transition-colors motion-duration-quick md:min-h-0 md:px-2.5 md:py-1.5"
+                                x-on:focus="activeKey = opt.key"
+                                x-on:mouseenter="if (!opt.disabled && !isMobile) activeKey = opt.key"
+                                x-on:click="if (!opt.disabled) choose(opt.value)"
+                            >
+                                <span class="min-w-0 whitespace-normal wrap-break-word" x-text="opt.label"></span>
+                                <span class="flex size-5 shrink-0 items-center justify-center md:size-4">
+                                    <x-heroicon-m-check
+                                        class="size-5 text-accent md:size-4"
+                                        x-show="String(value) === opt.value && !opt.isCreate"
+                                    />
+                                </span>
+                            </button>
+                        </template>
+                    </div>
+                </template>
+
+                <button
+                    type="button"
+                    role="option"
+                    tabindex="-1"
+                    data-select-option
+                    data-select-create
+                    x-show="canCreate()"
+                    x-cloak
+                    :id="selectId + '-create'"
+                    :aria-selected="String(value) === query.trim()"
+                    :class="activeKey === '__create__' ? 'bg-brand-50 text-brand-700 font-medium' : 'text-neutral-700 hover:bg-neutral-100'"
+                    class="flex min-h-11 w-full select-none items-center gap-2 rounded-lg px-3 py-2.5 text-start text-sm outline-none cursor-pointer transition-colors motion-duration-quick md:min-h-0 md:px-2.5 md:py-2"
+                    x-on:focus="activeKey = '__create__'"
+                    x-on:mouseenter="if (!isMobile) activeKey = '__create__'"
+                    x-on:click="choose(query.trim())"
+                >
+                    <x-heroicon-m-plus class="size-5 shrink-0 text-accent md:size-4" />
+                    <span class="min-w-0 wrap-break-word">Usar “<span x-text="query.trim()"></span>”</span>
+                </button>
+
+                <p
+                    x-cloak
+                    x-show="flatVisibleOptions().length === 0 && !canCreate()"
+                    class="px-3 py-4 text-center text-sm text-neutral-500"
+                    role="status"
+                >{{ $empty }}</p>
+            </div>
         </div>
     </div>
 

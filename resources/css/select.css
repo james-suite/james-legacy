@@ -16,6 +16,10 @@
 .select-panel[popover] {
     margin: 0;
     inset: auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    overflow: visible;
 }
 
 .select-panel[popover]:not(:popover-open) {
@@ -24,10 +28,6 @@
 
 .select-panel[popover]::backdrop {
     background: transparent;
-}
-
-.select-panel[popover] {
-    transform-origin: var(--select-origin-x, 50%) var(--select-origin-y, 0%);
 }
 
 @keyframes select-popover-in-down {
@@ -78,6 +78,30 @@
     }
 }
 
+@keyframes select-sheet-up {
+    from {
+        opacity: 0.92;
+        transform: translateY(100%);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes select-sheet-down {
+    from {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    to {
+        opacity: 0;
+        transform: translateY(100%);
+    }
+}
+
 @keyframes select-fade-in {
     from {
         opacity: 0;
@@ -98,20 +122,67 @@
     }
 }
 
-.select-panel[popover].is-open[data-direction='down'] {
-    animation: select-popover-in-down 150ms cubic-bezier(0.16, 1, 0.3, 1);
+@media (min-width: 768px) {
+    .select-panel[popover] .select-sheet-surface {
+        transform-origin: var(--select-origin-x, 50%) var(--select-origin-y, 0%);
+    }
+
+    .select-panel[popover].is-open[data-direction='down'] .select-sheet-surface {
+        animation: select-popover-in-down 150ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .select-panel[popover].is-open[data-direction='up'] .select-sheet-surface {
+        animation: select-popover-in-up 150ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .select-panel[popover].is-closing[data-direction='down'] .select-sheet-surface {
+        animation: select-popover-out-down 100ms cubic-bezier(0.4, 0, 1, 1) forwards;
+    }
+
+    .select-panel[popover].is-closing[data-direction='up'] .select-sheet-surface {
+        animation: select-popover-out-up 100ms cubic-bezier(0.4, 0, 1, 1) forwards;
+    }
 }
 
-.select-panel[popover].is-open[data-direction='up'] {
-    animation: select-popover-in-up 150ms cubic-bezier(0.16, 1, 0.3, 1);
-}
+@media (max-width: 767px) {
+    .select-panel[popover]:popover-open {
+        position: fixed;
+        left: 0;
+        right: 0;
+        top: var(--select-vv-top, 0px);
+        width: 100%;
+        height: var(--select-vv-height, 100dvh);
+        max-width: none;
+        max-height: none;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        overflow: hidden;
+        overscroll-behavior: none;
+    }
 
-.select-panel[popover].is-closing[data-direction='down'] {
-    animation: select-popover-out-down 100ms cubic-bezier(0.4, 0, 1, 1) forwards;
-}
+    .select-panel[popover] .select-sheet-surface {
+        width: 100%;
+        max-height: min(78dvh, calc(var(--select-vv-height, 100dvh) - 1.5rem));
+        border-bottom-width: 0;
+        overscroll-behavior: contain;
+    }
 
-.select-panel[popover].is-closing[data-direction='up'] {
-    animation: select-popover-out-up 100ms cubic-bezier(0.4, 0, 1, 1) forwards;
+    .select-panel[popover].is-open .select-sheet-backdrop {
+        animation: select-fade-in 180ms ease-out;
+    }
+
+    .select-panel[popover].is-open .select-sheet-surface {
+        animation: select-sheet-up 220ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .select-panel[popover].is-closing .select-sheet-backdrop {
+        animation: select-fade-out 180ms ease-out forwards;
+    }
+
+    .select-panel[popover].is-closing .select-sheet-surface {
+        animation: select-sheet-down 180ms cubic-bezier(0.4, 0, 1, 1) forwards;
+    }
 }
 
 .select-search input {
@@ -161,15 +232,20 @@
         animation: none;
     }
 
-    .select-panel[popover].is-open {
-        animation: select-fade-in 100ms ease-out;
+    .select-panel[popover].is-open .select-sheet-surface,
+    .select-panel[popover].is-open .select-sheet-backdrop {
+        animation: select-fade-in 120ms ease-out;
     }
 
-    .select-panel[popover].is-closing {
-        animation: select-fade-out 80ms ease-out forwards;
+    .select-panel[popover].is-closing .select-sheet-surface,
+    .select-panel[popover].is-closing .select-sheet-backdrop {
+        animation: select-fade-out 100ms ease-out forwards;
     }
 }
 
 .select-options {
     scrollbar-gutter: stable;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+    -webkit-overflow-scrolling: touch;
 }

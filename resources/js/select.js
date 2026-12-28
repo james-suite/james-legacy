@@ -24,7 +24,12 @@ export default function jamesSelect({
         upwards: false,
         panelStyle: '',
         listMaxHeight: '15rem',
+        isMobile: false,
+        bodyScrollLocked: false,
+        prevBodyOverflow: '',
+        prevHtmlOverscroll: '',
         repositionHandler: null,
+        viewportHandler: null,
         activeKey: '',
         activeIndex: -1,
         missing: false,
@@ -108,11 +113,27 @@ export default function jamesSelect({
         destroy() {
             clearTimeout(this.closeTimer);
             this.detachPositionListeners();
+            this.unlockBodyScroll();
             try {
                 this.$refs.panel?.hidePopover?.();
             } catch {}
             this.optionsObserver?.disconnect();
             this.labelResizeObserver?.disconnect();
+        },
+
+        detectMobile() {
+            return typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches;
+        },
+
+        sheetTitle() {
+            const emptyOption = this.items.find((item) => item.value === '');
+            if (this.isFilter && emptyOption?.label) {
+                return emptyOption.label;
+            }
+            if (this.placeholder && this.placeholder !== 'Filtrar...') {
+                return this.placeholder;
+            }
+            return emptyOption?.label || 'Selecionar opção';
         },
 
         syncOptionsFromNative() {
@@ -260,7 +281,47 @@ export default function jamesSelect({
             });
         },
 
+        updateViewportVars() {
+            const panel = this.$refs.panel;
+            if (!panel) {
+                return;
+            }
+            if (!this.isMobile || typeof window === 'undefined' || !window.visualViewport) {
+                panel.style.removeProperty('--select-vv-height');
+                panel.style.removeProperty('--select-vv-top');
+                return;
+            }
+            const vv = window.visualViewport;
+            panel.style.setProperty('--select-vv-height', `${Math.round(vv.height)}px`);
+            panel.style.setProperty('--select-vv-top', `${Math.round(vv.offsetTop)}px`);
+        },
+
+        lockBodyScroll() {
+            if (!this.isMobile || this.bodyScrollLocked || typeof document === 'undefined') {
+                return;
+            }
+            this.prevBodyOverflow = document.body.style.overflow;
+            this.prevHtmlOverscroll = document.documentElement.style.overscrollBehavior;
+            document.body.style.overflow = 'hidden';
+            document.documentElement.style.overscrollBehavior = 'none';
+            this.bodyScrollLocked = true;
+        },
+
+        unlockBodyScroll() {
+            if (!this.bodyScrollLocked || typeof document === 'undefined') {
+                return;
+            }
+            document.body.style.overflow = this.prevBodyOverflow ?? '';
+            document.documentElement.style.overscrollBehavior = this.prevHtmlOverscroll ?? '';
+            this.bodyScrollLocked = false;
+        },
+
         positionPanel() {
+            if (this.isMobile) {
+                this.panelStyle = '';
+                this.updateViewportVars();
+                return;
+            }
             const trigger = this.$refs.trigger;
             if (!trigger) {
                 return;
@@ -296,22 +357,59 @@ export default function jamesSelect({
 
         attachPositionListeners() {
             this.detachPositionListeners();
-            this.repositionHandler = () => {
-                if (this.open) {
+            this.repositionHandler = (event) => {
+                if (!this.open || this.closing) {
+                    return;
+                }
+                const nextMobile = this.detectMobile();
+                if (nextMobile !== this.isMobile) {
+                    this.isMobile = nextMobile;
+                    if (this.isMobile) {
+                        this.lockBodyScroll();
+                    } else {
+                        this.unlockBodyScroll();
+                    }
                     this.positionPanel();
+                    return;
+                }
+                if (this.isMobile) {
+                    this.updateViewportVars();
+                    return;
+                }
+                if (event?.type === 'scroll' && this.$refs.panel?.contains(event.target)) {
+                    return;
+                }
+                const rect = this.$refs.trigger?.getBoundingClientRect();
+                if (rect && (rect.bottom < 0 || rect.top > window.innerHeight)) {
+                    this.close(false);
+                    return;
+                }
+                this.positionPanel();
+            };
+            this.viewportHandler = () => {
+                if (this.open && !this.closing) {
+                    this.updateViewportVars();
                 }
             };
             window.addEventListener('resize', this.repositionHandler, { passive: true });
             window.addEventListener('scroll', this.repositionHandler, { passive: true, capture: true });
+            if (window.visualViewport) {
+                window.visualViewport.addEventListener('resize', this.viewportHandler, { passive: true });
+                window.visualViewport.addEventListener('scroll', this.viewportHandler, { passive: true });
+            }
         },
 
         detachPositionListeners() {
-            if (!this.repositionHandler) {
-                return;
+            if (this.repositionHandler) {
+                window.removeEventListener('resize', this.repositionHandler);
+                window.removeEventListener('scroll', this.repositionHandler, { capture: true });
+                this.repositionHandler = null;
             }
-            window.removeEventListener('resize', this.repositionHandler);
-            window.removeEventListener('scroll', this.repositionHandler, { capture: true });
-            this.repositionHandler = null;
+            if (this.viewportHandler && window.visualViewport) {
+                window.visualViewport.removeEventListener('resize', this.viewportHandler);
+                window.visualViewport.removeEventListener('scroll', this.viewportHandler);
+                this.viewportHandler = null;
+            }
         },
 
         show() {
@@ -320,8 +418,10 @@ export default function jamesSelect({
             }
             clearTimeout(this.closeTimer);
             this.closing = false;
+            this.isMobile = this.detectMobile();
             this.syncOptionsFromNative();
             this.positionPanel();
+            this.lockBodyScroll();
             this.open = true;
 
             this.$nextTick(() => {
@@ -343,7 +443,7 @@ export default function jamesSelect({
                 this.activeIndex = selectedIdx;
                 this.activeKey = selectedIdx >= 0 ? entries[selectedIdx].key : '';
 
-                const focusTarget = this.isSearchable ? this.$refs.searchInput : this.$refs.list;
+                const focusTarget = this.isMobile || !this.isSearchable ? this.$refs.list : this.$refs.searchInput;
                 requestAnimationFrame(() => {
                     this.positionPanel();
                     focusTarget?.focus?.({ preventScroll: true });
@@ -365,11 +465,14 @@ export default function jamesSelect({
                     this.$refs.panel.hidePopover();
                 }
             } catch {}
+            this.unlockBodyScroll();
+            this.$refs.panel?.style.removeProperty('--select-vv-height');
+            this.$refs.panel?.style.removeProperty('--select-vv-top');
             this.open = false;
             this.closing = false;
             this.query = '';
             if (refocus) {
-                this.$refs.trigger?.focus?.();
+                this.$refs.trigger?.focus?.({ preventScroll: true });
             }
         },
 
@@ -380,7 +483,8 @@ export default function jamesSelect({
             this.detachPositionListeners();
             this.closing = true;
             clearTimeout(this.closeTimer);
-            this.closeTimer = setTimeout(() => this.finishClose(refocus), 100);
+            const duration = this.isMobile ? 180 : 100;
+            this.closeTimer = setTimeout(() => this.finishClose(refocus), duration);
         },
 
         move(direction) {
