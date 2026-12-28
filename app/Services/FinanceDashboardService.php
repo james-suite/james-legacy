@@ -410,6 +410,8 @@ class FinanceDashboardService
         }
 
         $pendingTransactions = $pendingTransactionsQuery
+            ->orderBy('date')
+            ->orderBy('id')
             ->get()
             ->each(function ($t) {
                 if ($t->financial_account_id) {
@@ -473,7 +475,12 @@ class FinanceDashboardService
                 return $t;
             });
 
-        return $pendingTransactions->concat($recurrences)->concat($openInvoices)->sortBy('date')->values();
+        return $pendingTransactions->concat($recurrences)->concat($openInvoices)
+            ->sortBy([
+                ['date', 'asc'],
+                ['id', 'asc'],
+            ])
+            ->values();
     }
 
     public function getTopExpenseTags(Carbon $referenceDate, bool $includeInvestments = false): array
