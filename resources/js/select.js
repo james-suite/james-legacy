@@ -29,7 +29,6 @@ export default function jamesSelect({
         isMobile: false,
         bodyScrollLocked: false,
         repositionHandler: null,
-        viewportHandler: null,
         activeKey: '',
         activeIndex: -1,
         missing: false,
@@ -288,19 +287,18 @@ export default function jamesSelect({
             });
         },
 
-        updateViewportVars() {
-            const panel = this.$refs.panel;
-            if (!panel) {
+        scrollOptionIntoView(el) {
+            const list = this.$refs.list;
+            if (!list || !el) {
                 return;
             }
-            if (!this.isMobile || typeof window === 'undefined' || !window.visualViewport) {
-                panel.style.removeProperty('--select-vv-height');
-                panel.style.removeProperty('--select-vv-top');
-                return;
+            const elTop = el.offsetTop;
+            const elBottom = elTop + el.offsetHeight;
+            if (elTop < list.scrollTop) {
+                list.scrollTop = elTop;
+            } else if (elBottom > list.scrollTop + list.clientHeight) {
+                list.scrollTop = elBottom - list.clientHeight;
             }
-            const vv = window.visualViewport;
-            panel.style.setProperty('--select-vv-height', `${Math.round(vv.height)}px`);
-            panel.style.setProperty('--select-vv-top', `${Math.round(vv.offsetTop)}px`);
         },
 
         lockBodyScroll() {
@@ -322,7 +320,6 @@ export default function jamesSelect({
         positionPanel() {
             if (this.isMobile) {
                 this.panelStyle = '';
-                this.updateViewportVars();
                 return;
             }
             const trigger = this.$refs.trigger;
@@ -376,7 +373,6 @@ export default function jamesSelect({
                     return;
                 }
                 if (this.isMobile) {
-                    this.updateViewportVars();
                     return;
                 }
                 if (event?.type === 'scroll' && this.$refs.panel?.contains(event.target)) {
@@ -389,17 +385,8 @@ export default function jamesSelect({
                 }
                 this.positionPanel();
             };
-            this.viewportHandler = () => {
-                if (this.open && !this.closing) {
-                    this.updateViewportVars();
-                }
-            };
             window.addEventListener('resize', this.repositionHandler, { passive: true });
             window.addEventListener('scroll', this.repositionHandler, { passive: true, capture: true });
-            if (window.visualViewport) {
-                window.visualViewport.addEventListener('resize', this.viewportHandler, { passive: true });
-                window.visualViewport.addEventListener('scroll', this.viewportHandler, { passive: true });
-            }
         },
 
         detachPositionListeners() {
@@ -408,15 +395,13 @@ export default function jamesSelect({
                 window.removeEventListener('scroll', this.repositionHandler, { capture: true });
                 this.repositionHandler = null;
             }
-            if (this.viewportHandler && window.visualViewport) {
-                window.visualViewport.removeEventListener('resize', this.viewportHandler);
-                window.visualViewport.removeEventListener('scroll', this.viewportHandler);
-                this.viewportHandler = null;
-            }
         },
 
         show() {
             if (this.isDisabled) {
+                return;
+            }
+            if (this.open && this.closing && this.isMobile) {
                 return;
             }
             const gen = ++this.transitionGen;
@@ -429,7 +414,7 @@ export default function jamesSelect({
                 this.positionPanel();
                 this.attachPositionListeners();
                 this.visible = true;
-                const focusTarget = this.isMobile || !this.isSearchable ? this.$refs.list : this.$refs.searchInput;
+                const focusTarget = !this.isSearchable ? this.$refs.list : this.$refs.searchInput;
                 requestAnimationFrame(() => {
                     if (gen === this.transitionGen && this.open && !this.closing) {
                         focusTarget?.focus?.({ preventScroll: true });
@@ -474,17 +459,19 @@ export default function jamesSelect({
                 this.activeIndex = selectedIdx;
                 this.activeKey = selectedIdx >= 0 ? entries[selectedIdx].key : '';
 
-                const focusTarget = this.isMobile || !this.isSearchable ? this.$refs.list : this.$refs.searchInput;
+                const focusTarget = !this.isSearchable ? this.$refs.list : this.$refs.searchInput;
                 requestAnimationFrame(() => {
                     if (gen !== this.transitionGen || !this.open || this.closing) {
                         return;
                     }
                     this.positionPanel();
                     this.visible = true;
-                    focusTarget?.focus?.({ preventScroll: true });
+                    if (!this.isMobile) {
+                        focusTarget?.focus?.({ preventScroll: true });
+                    }
                     if (selectedIdx >= 0) {
                         const el = document.getElementById(entries[selectedIdx].id);
-                        el?.scrollIntoView({ block: 'nearest' });
+                        this.scrollOptionIntoView(el);
                     }
                 });
             });
@@ -504,8 +491,6 @@ export default function jamesSelect({
                 }
             } catch {}
             this.unlockBodyScroll();
-            this.$refs.panel?.style.removeProperty('--select-vv-height');
-            this.$refs.panel?.style.removeProperty('--select-vv-top');
             this.open = false;
             this.visible = false;
             this.closing = false;
@@ -558,7 +543,7 @@ export default function jamesSelect({
             this.activeKey = entry.key;
             this.$nextTick(() => {
                 const el = document.getElementById(entry.id);
-                el?.scrollIntoView({ block: 'nearest' });
+                this.scrollOptionIntoView(el);
             });
         },
 
@@ -579,7 +564,7 @@ export default function jamesSelect({
                 }
             }
 
-            this.close(true);
+            this.close(!this.isMobile);
         },
 
         chooseActive() {

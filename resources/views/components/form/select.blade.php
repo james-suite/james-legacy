@@ -189,7 +189,7 @@
                 'border-neutral-200 hover:border-neutral-300': !missing && (errorCleared || !hasInitialError),
             }"
         @endif
-        x-on:click="open && !closing ? close(true) : show()"
+        x-on:click="open ? (closing ? (!isMobile && show()) : close(!isMobile)) : show()"
     >
         <span
             x-ref="labelViewport"
@@ -219,8 +219,8 @@
         class="select-panel z-50"
     >
         <div
-            class="select-sheet-backdrop fixed inset-0 bg-neutral-950/50 touch-none md:hidden"
-            x-on:click.stop.prevent="close(true)"
+            class="select-sheet-backdrop fixed inset-0 bg-neutral-950/50 touch-none overscroll-none md:hidden"
+            x-on:click.stop.prevent="close(false)"
             aria-hidden="true"
         ></div>
 
@@ -234,7 +234,7 @@
                 <span class="min-w-0 truncate text-sm font-semibold text-neutral-900" x-text="sheetTitle()"></span>
                 <button
                     type="button"
-                    x-on:click="close(true)"
+                    x-on:click.stop.prevent="close(false)"
                     aria-label="Fechar"
                     class="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-lg text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 active:scale-95 transition-colors motion-duration-quick"
                 >
