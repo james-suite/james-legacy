@@ -66,3 +66,43 @@ jobs:
           DB_DATABASE: james_test
           DB_USERNAME: postgres
           DB_PASSWORD: password
+
+  frontend:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Build frontend assets
+        run: npm run build
+
+      - name: Smoke check built assets and critical imports
+        run: |
+          node --input-type=module -e "
+            import fs from 'node:fs';
+            const manifest = JSON.parse(fs.readFileSync('public/build/manifest.json', 'utf8'));
+            for (const entry of ['resources/js/app.js', 'resources/css/app.css']) {
+              if (!manifest[entry]?.file) throw new Error('Missing manifest entry: ' + entry);
+              const file = 'public/build/' + manifest[entry].file;
+              if (!fs.existsSync(file) || fs.statSync(file).size === 0) throw new Error('Empty or missing asset: ' + file);
+            }
+            for (const item of Object.values(manifest)) {
+              const file = 'public/build/' + item.file;
+              if (!fs.existsSync(file) || fs.statSync(file).size === 0) throw new Error('Missing or empty built asset: ' + file);
+            }
+            globalThis.HTMLElement ??= class {};
+            globalThis.customElements ??= { get: () => undefined, define: () => {} };
+            const cropper = await import('cropperjs');
+            if (typeof cropper.default !== 'function' || typeof cropper.default.prototype.getCropperSelection !== 'function') {
+              throw new Error('cropperjs v2 API (getCropperSelection) missing');
+            }
+            console.log('Frontend build & import smoke OK:', Object.keys(manifest).length, 'entries');
+          "
