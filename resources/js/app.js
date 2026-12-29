@@ -28,7 +28,13 @@ window.loadEasyMDE = () => {
 };
 
 window.loadCropper = () => {
-    cropperLoader ??= import('cropperjs').then((module) => module.default);
+    cropperLoader ??= import('cropperjs')
+        .then((module) => module.default)
+        .catch((error) => {
+            cropperLoader = null;
+
+            throw error;
+        });
 
     return cropperLoader;
 };

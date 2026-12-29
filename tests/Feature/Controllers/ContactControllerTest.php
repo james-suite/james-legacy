@@ -240,3 +240,11 @@ it('returns not found when an avatar media record points to a missing file', fun
         ->get(route('contacts.avatar', $contact))
         ->assertNotFound();
 });
+
+it('renders visible error feedback in the avatar cropper component', function () {
+    $this->actingAs($this->user)
+        ->get(route('contacts.create'))
+        ->assertSuccessful()
+        ->assertSee('errorMessage', false)
+        ->assertSee('role="alert"', false);
+});
