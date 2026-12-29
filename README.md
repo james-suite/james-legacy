@@ -23,8 +23,8 @@ Os ícones do projeto são provenientes do [Heroicons](https://heroicons.com/).
 
 ## Documentação
 
-A documentação oficial do projeto está disponível em [sge-suite.github.io/docs](https://sge-suite.github.io/docs/).
-As fontes da documentação ficam no repositório [sge-suite/docs](https://github.com/sge-suite/docs).
+A documentação da série `1.x` fica em [`docs/`](docs/) e é publicada em [james-suite.github.io/james](https://james-suite.github.io/james/).
+O planejamento da versão `2.0` fica em [james-suite.github.io/docs](https://james-suite.github.io/docs/) ([james-suite/docs](https://github.com/james-suite/docs)).
 
 ## Licença
 
