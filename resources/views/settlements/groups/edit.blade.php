@@ -58,7 +58,7 @@
     @endphp
 
     <div class="mt-6">
-        <form action="{{ route('settlements.groups.update', $settlementGroup) }}" method="POST" enctype="multipart/form-data" id="split-form" x-data="{
+        <form action="{{ route('settlements.groups.update', $settlementGroup) }}" method="POST" enctype="multipart/form-data" id="split-form" data-warn-unsaved x-data="{
             mode: {{ Js::from(old('mode', $settlementGroup->mode)) }},
             includeMe: {{ Js::from(filter_var(old('include_me', $existingMyAmount > 0), FILTER_VALIDATE_BOOLEAN)) }},
             totalAmount: {{ Js::from(old('total_amount', number_format($settlementGroup->total_amount, 2, '.', ''))) }},

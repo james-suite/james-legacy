@@ -44,6 +44,18 @@ it('can view contact settlement ledger', function () {
     $this->get(route('settlements.contact.show', $contact))->assertSuccessful();
 });
 
+it('enables the unsaved-changes guard on settlement forms', function () {
+    $contact = Contact::factory()->create();
+
+    $this->get(route('settlements.create', $contact))
+        ->assertSuccessful()
+        ->assertSee('data-warn-unsaved', false);
+
+    $this->get(route('settlements.groups.create'))
+        ->assertSuccessful()
+        ->assertSee('data-warn-unsaved', false);
+});
+
 it('treats a settled contact balance as zero despite floating-point precision', function () {
     $contact = Contact::factory()->create();
 
