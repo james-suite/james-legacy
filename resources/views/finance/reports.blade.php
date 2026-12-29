@@ -180,7 +180,7 @@
         <x-card class="hidden lg:block mb-6">
             <h3 class="text-lg font-bold text-neutral-900 mb-4">Fluxo de Caixa</h3>
             @if(count($sankey['links'] ?? []) > 0)
-                <div class="relative w-full h-[400px]" role="img" aria-label="Diagrama do fluxo de caixa">
+                <div class="relative w-full min-h-[320px]" style="height: 400px" x-ref="chartSankeyContainer" role="img" aria-label="Diagrama do fluxo de caixa">
                     <div class="w-full h-full" x-ref="chartSankey"></div>
                 </div>
             @else
@@ -314,14 +314,9 @@
             },
 
             renderSankey() {
-                if (!this.sankeyChart) {
-                    this.sankeyChart = this.echarts.init(this.$refs.chartSankey);
-                    this.resizeHandler = () => this.sankeyChart?.resize();
-                    window.addEventListener('resize', this.resizeHandler);
-                }
-
                 const isDark = window.jamesTheme?.isDark() ?? false;
                 const rawData = @json($sankey);
+                const fontFamily = "'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif";
                 const fmtBrl = (v) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(v) || 0);
 
                 const groupTail = (rawNodes, rawLinks, maxPerSide = 8) => {
@@ -371,6 +366,22 @@
                 };
 
                 const data = groupTail(rawData.nodes || [], rawData.links || []);
+                const inSideCount = data.links.filter(l => l.target === 'Fluxo de Caixa').length;
+                const outSideCount = data.links.filter(l => l.source === 'Fluxo de Caixa').length;
+                const maxSideNodes = Math.max(inSideCount, outSideCount, 1);
+                const dynamicHeight = Math.max(320, Math.min(680, maxSideNodes * 44 + 64));
+
+                if (this.$refs.chartSankeyContainer) {
+                    this.$refs.chartSankeyContainer.style.height = `${dynamicHeight}px`;
+                }
+
+                if (!this.sankeyChart) {
+                    this.sankeyChart = this.echarts.init(this.$refs.chartSankey);
+                    this.resizeHandler = () => this.sankeyChart?.resize();
+                    window.addEventListener('resize', this.resizeHandler);
+                } else {
+                    this.sankeyChart.resize();
+                }
 
                 this.sankeyChart.setOption({
                     tooltip: {
@@ -378,7 +389,10 @@
                         triggerOn: 'mousemove',
                         backgroundColor: isDark ? '#262624' : '#ffffff',
                         borderColor: isDark ? '#31312f' : '#e5e5e2',
-                        textStyle: { color: isDark ? '#ecece8' : '#1f1d1a' },
+                        textStyle: {
+                            color: isDark ? '#ecece8' : '#1f1d1a',
+                            fontFamily,
+                        },
                         formatter: (params) => {
                             if (params.dataType === 'edge') {
                                 return `${params.data.source} → ${params.data.target}<br/><strong>${fmtBrl(params.value)}</strong>`;
@@ -388,17 +402,37 @@
                     },
                     series: [{
                         type: 'sankey',
-                        nodeGap: 10,
+                        left: 16,
+                        right: 230,
+                        top: 16,
+                        bottom: 16,
+                        nodeGap: 14,
                         data: data.nodes,
                         links: data.links,
                         emphasis: { focus: 'adjacency' },
                         lineStyle: { color: 'gradient', curveness: 0.5 },
                         label: {
-                            color: isDark ? '#ecece8' : 'rgba(31, 29, 26, 0.8)',
+                            color: isDark ? '#ecece8' : 'rgba(31, 29, 26, 0.88)',
                             textBorderWidth: 0,
-                            fontFamily: 'sans-serif',
-                        }
-                    }]
+                            fontFamily,
+                            fontSize: 12,
+                            formatter: (params) => `{name|${params.name}}  {val|${fmtBrl(params.value)}}`,
+                            rich: {
+                                name: {
+                                    color: isDark ? '#ecece8' : 'rgba(31, 29, 26, 0.88)',
+                                    fontFamily,
+                                    fontSize: 12,
+                                    fontWeight: 500,
+                                },
+                                val: {
+                                    color: isDark ? '#a8a29e' : '#737373',
+                                    fontFamily,
+                                    fontSize: 11,
+                                    fontWeight: 600,
+                                },
+                            },
+                        },
+                    }],
                 });
             }
         }));
