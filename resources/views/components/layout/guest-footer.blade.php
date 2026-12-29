@@ -5,7 +5,7 @@
         </div>
         <div class="flex items-center gap-x-6">
 
-            <x-link href="https://github.com/ArthurWillers/james" class="flex items-center text-sm gap-x-1"
+            <x-link href="https://github.com/james-suite/james-legacy" class="flex items-center text-sm gap-x-1"
                 target="_blank">
                 Ver o código-fonte no GitHub
                 <x-tabler-brand-github class="h-5 w-5" aria-hidden="true" />

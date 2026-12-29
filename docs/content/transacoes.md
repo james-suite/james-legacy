@@ -7,7 +7,7 @@ status: observed
 visibility: public
 tags: finanças, transações, parcelamento
 related: financas, contas-financeiras, cartoes, recorrencias, tags-financeiras, nfce, auditoria
-source_refs: https://github.com/james-suite/james/blob/master/app/Models/FinancialTransaction.php, https://github.com/james-suite/james/blob/master/app/Models/FinancialTransactionItem.php, https://github.com/james-suite/james/blob/master/routes/financial.php
+source_refs: https://github.com/james-suite/james-legacy/blob/master/app/Models/FinancialTransaction.php, https://github.com/james-suite/james-legacy/blob/master/app/Models/FinancialTransactionItem.php, https://github.com/james-suite/james-legacy/blob/master/routes/financial.php
 ---
 
 ## Visão Geral

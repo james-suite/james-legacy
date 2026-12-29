@@ -7,7 +7,7 @@ status: observed
 visibility: public
 tags: auditoria, logs, activitylog, rastreabilidade
 related: contatos, acertos, notificacoes, decisoes, arquitetura
-source_refs: https://github.com/james-suite/james/blob/master/routes/web.php, https://github.com/james-suite/james/blob/master/app/Http/Controllers/AuditController.php, https://github.com/james-suite/james/blob/master/app/Enums/AuditAction.php, https://github.com/james-suite/james/blob/master/app/View/Components/ActivityLog.php, https://github.com/james-suite/james/blob/master/config/activitylog.php, https://github.com/james-suite/james/blob/master/database/migrations/2026_07_18_162729_create_activity_log_table.php
+source_refs: https://github.com/james-suite/james-legacy/blob/master/routes/web.php, https://github.com/james-suite/james-legacy/blob/master/app/Http/Controllers/AuditController.php, https://github.com/james-suite/james-legacy/blob/master/app/Enums/AuditAction.php, https://github.com/james-suite/james-legacy/blob/master/app/View/Components/ActivityLog.php, https://github.com/james-suite/james-legacy/blob/master/config/activitylog.php, https://github.com/james-suite/james-legacy/blob/master/database/migrations/2026_07_18_162729_create_activity_log_table.php
 ---
 
 ## O que é registrado

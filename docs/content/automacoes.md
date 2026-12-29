@@ -7,7 +7,7 @@ status: observed
 visibility: public
 tags: automação, scheduler, filas, finanças, notificações
 related: financas, painel-financeiro, notificacoes, auditoria, deploy
-source_refs: https://github.com/james-suite/james/blob/master/routes/console.php, https://github.com/james-suite/james/tree/master/app/Console/Commands, https://github.com/james-suite/james/blob/master/app/Jobs/ScrapeNfceInvoiceJob.php, https://github.com/james-suite/james/blob/master/config/queue.php
+source_refs: https://github.com/james-suite/james-legacy/blob/master/routes/console.php, https://github.com/james-suite/james-legacy/tree/master/app/Console/Commands, https://github.com/james-suite/james-legacy/blob/master/app/Jobs/ScrapeNfceInvoiceJob.php, https://github.com/james-suite/james-legacy/blob/master/config/queue.php
 ---
 
 ## Dois mecanismos diferentes

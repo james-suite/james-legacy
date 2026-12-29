@@ -7,7 +7,7 @@ status: observed
 visibility: public
 tags: finanças, relatórios, echarts
 related: financas, painel-financeiro, transacoes, tags-financeiras
-source_refs: https://github.com/james-suite/james/blob/master/app/Services/ReportsService.php, https://github.com/james-suite/james/blob/master/app/Http/Controllers/ReportsController.php
+source_refs: https://github.com/james-suite/james-legacy/blob/master/app/Services/ReportsService.php, https://github.com/james-suite/james-legacy/blob/master/app/Http/Controllers/ReportsController.php
 ---
 
 ## Visão Geral

@@ -7,7 +7,7 @@ status: observed
 visibility: public
 tags: autenticação, segurança, fortify
 related: primeiros-passos, arquitetura, auditoria
-source_refs: https://github.com/james-suite/james/blob/master/app/Providers/FortifyServiceProvider.php, https://github.com/james-suite/james/blob/master/config/fortify.php, https://github.com/james-suite/james/blob/master/routes/web.php
+source_refs: https://github.com/james-suite/james-legacy/blob/master/app/Providers/FortifyServiceProvider.php, https://github.com/james-suite/james-legacy/blob/master/config/fortify.php, https://github.com/james-suite/james-legacy/blob/master/routes/web.php
 ---
 
 ## Visão geral

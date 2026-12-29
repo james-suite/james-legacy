@@ -7,7 +7,7 @@ status: observed
 visibility: public
 tags: deploy, produção, supervisor, nginx
 related: primeiros-passos, arquitetura, automacoes
-source_refs: https://github.com/james-suite/james/blob/master/compose.yaml, https://github.com/james-suite/james/blob/master/config/filesystems.php, https://github.com/james-suite/james/blob/master/routes/console.php
+source_refs: https://github.com/james-suite/james-legacy/blob/master/compose.yaml, https://github.com/james-suite/james-legacy/blob/master/config/filesystems.php, https://github.com/james-suite/james-legacy/blob/master/routes/console.php
 ---
 
 Este documento descreve os passos e requisitos essenciais para colocar o projeto James em produção em um servidor VPS (Linux/Ubuntu).
@@ -27,7 +27,7 @@ O James foi construído utilizando tecnologias modernas. O servidor de produçã
 
 1. Clone o repositório no servidor (geralmente em `/var/www/james`):
    ```bash
-   git clone https://github.com/james-suite/james.git /var/www/james
+   git clone https://github.com/james-suite/james-legacy.git /var/www/james
    cd /var/www/james
    ```
 2. Instale as dependências do PHP sem pacotes de desenvolvimento:

@@ -7,7 +7,7 @@ status: observed
 visibility: public
 tags: finanças, dashboard, echarts
 related: financas, contas-financeiras, transacoes, relatorios
-source_refs: https://github.com/james-suite/james/blob/master/app/Http/Controllers/FinanceDashboardController.php, https://github.com/james-suite/james/blob/master/app/Http/Controllers/FinanceDashboardChartController.php, https://github.com/james-suite/james/blob/master/routes/financial.php
+source_refs: https://github.com/james-suite/james-legacy/blob/master/app/Http/Controllers/FinanceDashboardController.php, https://github.com/james-suite/james-legacy/blob/master/app/Http/Controllers/FinanceDashboardChartController.php, https://github.com/james-suite/james-legacy/blob/master/routes/financial.php
 ---
 
 ## Visão Geral

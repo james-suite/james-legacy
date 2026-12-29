@@ -7,7 +7,7 @@ status: observed
 visibility: public
 tags: stack, laravel, php, frontend
 related: visao-geral, arquitetura, decisoes, primeiros-passos
-source_refs: https://github.com/james-suite/james/blob/master/composer.json, https://github.com/james-suite/james/blob/master/package.json, https://github.com/james-suite/james/blob/master/compose.yaml
+source_refs: https://github.com/james-suite/james-legacy/blob/master/composer.json, https://github.com/james-suite/james-legacy/blob/master/package.json, https://github.com/james-suite/james-legacy/blob/master/compose.yaml
 ---
 
 O James usa uma stack focada em simplicidade operacional, privacidade e consistência visual.

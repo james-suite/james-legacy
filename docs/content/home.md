@@ -7,13 +7,13 @@ status: observed
 visibility: public
 tags: james, overview, produto
 related: primeiros-passos, visao-geral, funcionalidades, contribuicao
-source_refs: https://github.com/james-suite/james/blob/master/README.md, https://github.com/james-suite/james/blob/master/composer.json
+source_refs: https://github.com/james-suite/james-legacy/blob/master/README.md, https://github.com/james-suite/james-legacy/blob/master/composer.json
 diagram: james-overview
 ---
 
 ## Comece aqui
 
-> **Release atual:** [`V1.9.2`](https://github.com/james-suite/james/releases/tag/V1.9.2) (série `1.x`, em produção). O planejamento da próxima geração fica em [James 2.0](https://james-suite.github.io/docs/).
+> **Release atual:** [`V1.9.2`](https://github.com/james-suite/james-legacy/releases/tag/V1.9.2) (série `1.x`, em produção). O planejamento da próxima geração fica em [James 2.0](https://james-suite.github.io/docs/).
 
 O James é um ERP pessoal e auto-hospedado. A aplicação reúne autenticação, contatos, finanças, acertos, notificações e auditoria em um único sistema, com foco em privacidade e simplicidade operacional.
 
@@ -29,8 +29,8 @@ O James é um ERP pessoal e auto-hospedado. A aplicação reúne autenticação,
 
 ## Repositórios e referências
 
-- [Código da aplicação James](https://github.com/james-suite/james)
-- [Repositório desta documentação](https://github.com/james-suite/james/tree/master/docs)
+- [Código da aplicação James](https://github.com/james-suite/james-legacy)
+- [Repositório desta documentação](https://github.com/james-suite/james-legacy/tree/master/docs)
 - [Documentação oficial do Aurelius](https://arthurwillers.github.io/Aurelius/)
 
 Os artefatos `llms.txt`, `llms-full.txt`, `api/manifest.json` e os documentos em Markdown/JSON são gerados pelo Aurelius a partir destas fontes.

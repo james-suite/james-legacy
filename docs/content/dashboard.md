@@ -7,7 +7,7 @@ status: observed
 visibility: public
 tags: dashboard, produto, indicadores
 related: funcionalidades, financas, acertos, contatos, notificacoes
-source_refs: https://github.com/james-suite/james/blob/master/routes/web.php, https://github.com/james-suite/james/blob/master/app/Http/Controllers/DashboardController.php, https://github.com/james-suite/james/blob/master/resources/views/dashboard.blade.php, https://github.com/james-suite/james/blob/master/app/Services/FinanceDashboardService.php
+source_refs: https://github.com/james-suite/james-legacy/blob/master/routes/web.php, https://github.com/james-suite/james-legacy/blob/master/app/Http/Controllers/DashboardController.php, https://github.com/james-suite/james-legacy/blob/master/resources/views/dashboard.blade.php, https://github.com/james-suite/james-legacy/blob/master/app/Services/FinanceDashboardService.php
 ---
 
 ## Para que serve

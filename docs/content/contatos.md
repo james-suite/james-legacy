@@ -7,7 +7,7 @@ status: observed
 visibility: public
 tags: contatos, crm, grupos, medialibrary
 related: acertos, auditoria, traits-e-helpers, decisoes, roadmap
-source_refs: https://github.com/james-suite/james/blob/master/routes/contacts.php, https://github.com/james-suite/james/blob/master/app/Models/Contact.php, https://github.com/james-suite/james/blob/master/app/Models/ContactGroup.php, https://github.com/james-suite/james/blob/master/app/Http/Controllers/ContactController.php, https://github.com/james-suite/james/blob/master/app/Http/Controllers/ContactGroupController.php, https://github.com/james-suite/james/blob/master/app/Http/Requests/StoreContactRequest.php, https://github.com/james-suite/james/blob/master/app/Traits/Searchable.php
+source_refs: https://github.com/james-suite/james-legacy/blob/master/routes/contacts.php, https://github.com/james-suite/james-legacy/blob/master/app/Models/Contact.php, https://github.com/james-suite/james-legacy/blob/master/app/Models/ContactGroup.php, https://github.com/james-suite/james-legacy/blob/master/app/Http/Controllers/ContactController.php, https://github.com/james-suite/james-legacy/blob/master/app/Http/Controllers/ContactGroupController.php, https://github.com/james-suite/james-legacy/blob/master/app/Http/Requests/StoreContactRequest.php, https://github.com/james-suite/james-legacy/blob/master/app/Traits/Searchable.php
 ---
 
 ## O papel do módulo

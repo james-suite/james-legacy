@@ -7,7 +7,7 @@ status: observed
 visibility: public
 tags: acertos, dívidas, despesas, rateio
 related: contatos, financas, auditoria, dashboard
-source_refs: https://github.com/james-suite/james/blob/master/routes/settlements.php, https://github.com/james-suite/james/blob/master/app/Models/Settlement.php, https://github.com/james-suite/james/blob/master/app/Models/SettlementGroup.php, https://github.com/james-suite/james/blob/master/app/Models/ContactSettlementArchive.php, https://github.com/james-suite/james/blob/master/app/Enums/SettlementType.php, https://github.com/james-suite/james/blob/master/app/Services/SettlementBalanceCalculator.php, https://github.com/james-suite/james/blob/master/app/Services/SettlementGroupService.php
+source_refs: https://github.com/james-suite/james-legacy/blob/master/routes/settlements.php, https://github.com/james-suite/james-legacy/blob/master/app/Models/Settlement.php, https://github.com/james-suite/james-legacy/blob/master/app/Models/SettlementGroup.php, https://github.com/james-suite/james-legacy/blob/master/app/Models/ContactSettlementArchive.php, https://github.com/james-suite/james-legacy/blob/master/app/Enums/SettlementType.php, https://github.com/james-suite/james-legacy/blob/master/app/Services/SettlementBalanceCalculator.php, https://github.com/james-suite/james-legacy/blob/master/app/Services/SettlementGroupService.php
 ---
 
 ## O que o módulo resolve

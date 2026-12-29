@@ -5,11 +5,11 @@
   "description": "A aplicação Laravel coordena a interface autenticada, a persistência relacional, os arquivos privados e as rotinas assíncronas do James.",
   "summary": "O navegador acessa a aplicação Laravel protegida por autenticação. A aplicação persiste dados no PostgreSQL, guarda mídia em discos privados e usa fila e scheduler para rotinas financeiras e notificações.",
   "sourceRefs": [
-    "https://github.com/james-suite/james/blob/master/compose.yaml",
-    "https://github.com/james-suite/james/blob/master/routes/web.php",
-    "https://github.com/james-suite/james/blob/master/config/filesystems.php",
-    "https://github.com/james-suite/james/blob/master/config/queue.php",
-    "https://github.com/james-suite/james/blob/master/routes/console.php"
+    "https://github.com/james-suite/james-legacy/blob/master/compose.yaml",
+    "https://github.com/james-suite/james-legacy/blob/master/routes/web.php",
+    "https://github.com/james-suite/james-legacy/blob/master/config/filesystems.php",
+    "https://github.com/james-suite/james-legacy/blob/master/config/queue.php",
+    "https://github.com/james-suite/james-legacy/blob/master/routes/console.php"
   ],
   "zones": [
     { "label": "ACESSO", "x": 40, "y": 48, "width": 248, "height": 320 },

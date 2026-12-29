@@ -7,7 +7,7 @@ status: observed
 visibility: public
 tags: arquitetura, decisões, adr
 related: arquitetura, tecnologias, contribuicao
-source_refs: https://github.com/james-suite/james/blob/master/README.md, https://github.com/james-suite/james/blob/master/composer.json, https://github.com/james-suite/james/blob/master/package.json
+source_refs: https://github.com/james-suite/james-legacy/blob/master/README.md, https://github.com/james-suite/james-legacy/blob/master/composer.json, https://github.com/james-suite/james-legacy/blob/master/package.json
 ---
 
 Registro de decisões do projeto.

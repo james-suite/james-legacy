@@ -7,7 +7,7 @@ status: observed
 visibility: public
 tags: finanças, nfce, importação
 related: financas, transacoes, automacoes, deploy
-source_refs: https://github.com/james-suite/james/blob/master/app/Jobs/ScrapeNfceInvoiceJob.php, https://github.com/james-suite/james/blob/master/routes/financial.php
+source_refs: https://github.com/james-suite/james-legacy/blob/master/app/Jobs/ScrapeNfceInvoiceJob.php, https://github.com/james-suite/james-legacy/blob/master/routes/financial.php
 ---
 
 ## Visão geral

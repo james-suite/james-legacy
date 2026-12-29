@@ -23,7 +23,7 @@ Os ícones do projeto são provenientes do [Heroicons](https://heroicons.com/).
 
 ## Documentação
 
-A documentação da série `1.x` fica em [`docs/`](docs/) e é publicada em [james-suite.github.io/james](https://james-suite.github.io/james/).
+A documentação da série `1.x` fica em [`docs/`](docs/) e é publicada em [james-suite.github.io/james-legacy](https://james-suite.github.io/james-legacy/).
 O planejamento da versão `2.0` fica em [james-suite.github.io/docs](https://james-suite.github.io/docs/) ([james-suite/docs](https://github.com/james-suite/docs)).
 
 ## Licença

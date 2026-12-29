@@ -7,7 +7,7 @@ status: observed
 visibility: public
 tags: finanças, domínio, relatórios
 related: funcionalidades, contas-financeiras, transacoes, cartoes, recorrencias, relatorios
-source_refs: https://github.com/james-suite/james/blob/master/routes/financial.php, https://github.com/james-suite/james/tree/master/app/Models
+source_refs: https://github.com/james-suite/james-legacy/blob/master/routes/financial.php, https://github.com/james-suite/james-legacy/tree/master/app/Models
 ---
 
 ### Visão Geral

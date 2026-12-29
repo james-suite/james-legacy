@@ -7,7 +7,7 @@ status: observed
 visibility: public
 tags: contribuição, desenvolvimento, testes
 related: primeiros-passos, arquitetura, decisoes, traits-e-helpers
-source_refs: https://github.com/james-suite/james/blob/master/README.md, https://github.com/james-suite/james/blob/master/composer.json, https://github.com/james-suite/james/blob/master/phpunit.xml
+source_refs: https://github.com/james-suite/james-legacy/blob/master/README.md, https://github.com/james-suite/james-legacy/blob/master/composer.json, https://github.com/james-suite/james-legacy/blob/master/phpunit.xml
 ---
 
 ## Antes de alterar o código
@@ -31,5 +31,5 @@ O James é um projeto pessoal e auto-hospedado. A documentação pública descre
 
 - [Traits e helpers](doc:traits-e-helpers) para padrões reutilizados no código;
 - [Módulos ativos](doc:roadmap) para o escopo implementado na release atual `V1.9.2` (série `1.x`);
-- [Repositório da aplicação](https://github.com/james-suite/james) para abrir uma mudança;
-- [Repositório da documentação](https://github.com/james-suite/james/tree/master/docs) para corrigir ou ampliar estas páginas.
+- [Repositório da aplicação](https://github.com/james-suite/james-legacy) para abrir uma mudança;
+- [Repositório da documentação](https://github.com/james-suite/james-legacy/tree/master/docs) para corrigir ou ampliar estas páginas.

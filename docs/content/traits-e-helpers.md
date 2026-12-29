@@ -7,7 +7,7 @@ status: observed
 visibility: public
 tags: desenvolvimento, php, convenções
 related: arquitetura, contribuicao, contatos
-source_refs: https://github.com/james-suite/james/tree/master/app/Traits, https://github.com/james-suite/james/tree/master/app/Helpers, https://github.com/james-suite/james/blob/master/resources/views/components/markdown.blade.php
+source_refs: https://github.com/james-suite/james-legacy/tree/master/app/Traits, https://github.com/james-suite/james-legacy/tree/master/app/Helpers, https://github.com/james-suite/james-legacy/blob/master/resources/views/components/markdown.blade.php
 ---
 
 No desenvolvimento do James, adotamos o uso extensivo de **Traits** e **Helpers** para manter os modelos e controllers limpos, reaproveitando lógicas e padronizando formatações.

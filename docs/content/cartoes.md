@@ -7,7 +7,7 @@ status: observed
 visibility: public
 tags: finanças, cartões, faturas
 related: financas, contas-financeiras, transacoes, automacoes
-source_refs: https://github.com/james-suite/james/blob/master/app/Models/FinancialCreditCard.php, https://github.com/james-suite/james/blob/master/app/Models/FinancialCreditCardInvoice.php, https://github.com/james-suite/james/blob/master/routes/financial.php
+source_refs: https://github.com/james-suite/james-legacy/blob/master/app/Models/FinancialCreditCard.php, https://github.com/james-suite/james-legacy/blob/master/app/Models/FinancialCreditCardInvoice.php, https://github.com/james-suite/james-legacy/blob/master/routes/financial.php
 ---
 
 ## Visão Geral

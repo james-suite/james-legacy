@@ -7,7 +7,7 @@ status: observed
 visibility: public
 tags: instalação, desenvolvimento, sail
 related: home, autenticacao, contribuicao, deploy
-source_refs: https://github.com/james-suite/james/blob/master/compose.yaml, https://github.com/james-suite/james/blob/master/composer.json, https://github.com/james-suite/james/blob/master/package.json
+source_refs: https://github.com/james-suite/james-legacy/blob/master/compose.yaml, https://github.com/james-suite/james-legacy/blob/master/composer.json, https://github.com/james-suite/james-legacy/blob/master/package.json
 ---
 
 ## Pré-requisitos
@@ -16,7 +16,7 @@ Tenha [Docker](https://docs.docker.com/engine/install/) e Docker Compose, [Compo
 
 ## Instalação
 
-1. Clone o [repositório do James](https://github.com/james-suite/james) e entre na pasta do projeto.
+1. Clone o [repositório do James](https://github.com/james-suite/james-legacy) e entre na pasta do projeto.
 2. Instale as dependências PHP com `composer install`.
 3. Copie `.env.example` para `.env`.
 4. Gere a chave da aplicação com `./vendor/bin/sail artisan key:generate`.

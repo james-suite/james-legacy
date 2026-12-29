@@ -7,10 +7,10 @@ status: observed
 visibility: public
 tags: módulos, produto
 related: home, funcionalidades, contribuicao
-source_refs: https://github.com/james-suite/james/blob/master/README.md
+source_refs: https://github.com/james-suite/james-legacy/blob/master/README.md
 ---
 
-Visão geral dos módulos já implementados no James na release atual [`V1.9.2`](https://github.com/james-suite/james/releases/tag/V1.9.2) (série `1.x`).
+Visão geral dos módulos já implementados no James na release atual [`V1.9.2`](https://github.com/james-suite/james-legacy/releases/tag/V1.9.2) (série `1.x`).
 
 ## Módulos Ativos
 

@@ -7,7 +7,7 @@ status: observed
 visibility: public
 tags: finanças, recorrências, scheduler
 related: financas, transacoes, automacoes, relatorios
-source_refs: https://github.com/james-suite/james/blob/master/app/Models/FinancialRecurrence.php, https://github.com/james-suite/james/blob/master/app/Console/Commands/ProcessFinancialRecurrences.php
+source_refs: https://github.com/james-suite/james-legacy/blob/master/app/Models/FinancialRecurrence.php, https://github.com/james-suite/james-legacy/blob/master/app/Console/Commands/ProcessFinancialRecurrences.php
 ---
 
 ## Visão Geral

@@ -7,7 +7,7 @@ status: observed
 visibility: public
 tags: módulos, produto, navegação, integrações
 related: home, dashboard, contatos, financas, acertos, notificacoes, auditoria, automacoes, roadmap
-source_refs: https://github.com/james-suite/james/blob/master/README.md, https://github.com/james-suite/james/blob/master/routes/web.php, https://github.com/james-suite/james/blob/master/routes/contacts.php, https://github.com/james-suite/james/blob/master/routes/financial.php, https://github.com/james-suite/james/blob/master/routes/settlements.php, https://github.com/james-suite/james/blob/master/routes/console.php
+source_refs: https://github.com/james-suite/james-legacy/blob/master/README.md, https://github.com/james-suite/james-legacy/blob/master/routes/web.php, https://github.com/james-suite/james-legacy/blob/master/routes/contacts.php, https://github.com/james-suite/james-legacy/blob/master/routes/financial.php, https://github.com/james-suite/james-legacy/blob/master/routes/settlements.php, https://github.com/james-suite/james-legacy/blob/master/routes/console.php
 ---
 
 ## Como o produto é organizado
@@ -44,7 +44,7 @@ Models de negócio que usam `LogsActivity` deixam um diff dos campos alterados. 
 
 ## Status da documentação
 
-Todas as páginas desta documentação estão marcadas como `observed` e descrevem apenas funcionalidades implementadas na release atual [`V1.9.2`](https://github.com/james-suite/james/releases/tag/V1.9.2) (série `1.x`). O planejamento de novos módulos fica na [documentação da versão 2.0](https://james-suite.github.io/docs/).
+Todas as páginas desta documentação estão marcadas como `observed` e descrevem apenas funcionalidades implementadas na release atual [`V1.9.2`](https://github.com/james-suite/james-legacy/releases/tag/V1.9.2) (série `1.x`). O planejamento de novos módulos fica na [documentação da versão 2.0](https://james-suite.github.io/docs/).
 
 ## Por onde começar
 

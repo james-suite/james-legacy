@@ -7,7 +7,7 @@ status: observed
 visibility: public
 tags: notificações, telegram, e-mail, filas
 related: automacoes, financas, nfce, auditoria, dashboard
-source_refs: https://github.com/james-suite/james/blob/master/routes/web.php, https://github.com/james-suite/james/blob/master/app/Http/Controllers/NotificationController.php, https://github.com/james-suite/james/blob/master/app/Notifications/GeneralNotification.php, https://github.com/james-suite/james/blob/master/app/Notifications/DueTodayNotification.php, https://github.com/james-suite/james/blob/master/app/Notifications/FinancialSummaryNotification.php, https://github.com/james-suite/james/blob/master/app/Console/Commands/SendDueTodayAlerts.php, https://github.com/james-suite/james/blob/master/app/Console/Commands/SendMonthlyFinancialDigest.php, https://github.com/james-suite/james/blob/master/app/Jobs/ScrapeNfceInvoiceJob.php
+source_refs: https://github.com/james-suite/james-legacy/blob/master/routes/web.php, https://github.com/james-suite/james-legacy/blob/master/app/Http/Controllers/NotificationController.php, https://github.com/james-suite/james-legacy/blob/master/app/Notifications/GeneralNotification.php, https://github.com/james-suite/james-legacy/blob/master/app/Notifications/DueTodayNotification.php, https://github.com/james-suite/james-legacy/blob/master/app/Notifications/FinancialSummaryNotification.php, https://github.com/james-suite/james-legacy/blob/master/app/Console/Commands/SendDueTodayAlerts.php, https://github.com/james-suite/james-legacy/blob/master/app/Console/Commands/SendMonthlyFinancialDigest.php, https://github.com/james-suite/james-legacy/blob/master/app/Jobs/ScrapeNfceInvoiceJob.php
 ---
 
 ## O que o módulo entrega

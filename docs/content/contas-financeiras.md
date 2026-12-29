@@ -7,7 +7,7 @@ status: observed
 visibility: public
 tags: finanças, contas, saldos
 related: financas, transacoes, cartoes, relatorios
-source_refs: https://github.com/james-suite/james/blob/master/app/Models/FinancialAccount.php, https://github.com/james-suite/james/blob/master/app/Http/Controllers/FinancialAccountController.php
+source_refs: https://github.com/james-suite/james-legacy/blob/master/app/Models/FinancialAccount.php, https://github.com/james-suite/james-legacy/blob/master/app/Http/Controllers/FinancialAccountController.php
 ---
 
 ## Visão Geral

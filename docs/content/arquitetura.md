@@ -7,7 +7,7 @@ status: observed
 visibility: public
 tags: arquitetura, laravel, postgres, filas
 related: visao-geral, tecnologias, autenticacao, automacoes, contribuicao
-source_refs: https://github.com/james-suite/james/blob/master/compose.yaml, https://github.com/james-suite/james/blob/master/routes/web.php, https://github.com/james-suite/james/blob/master/config/queue.php, https://github.com/james-suite/james/blob/master/config/filesystems.php
+source_refs: https://github.com/james-suite/james-legacy/blob/master/compose.yaml, https://github.com/james-suite/james-legacy/blob/master/routes/web.php, https://github.com/james-suite/james-legacy/blob/master/config/queue.php, https://github.com/james-suite/james-legacy/blob/master/config/filesystems.php
 diagram: james-overview
 ---
 
