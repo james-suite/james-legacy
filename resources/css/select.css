@@ -56,11 +56,9 @@
 @media (max-width: 767px) {
     .select-panel[popover]:popover-open {
         position: fixed;
-        left: 0;
-        right: 0;
-        top: var(--select-vv-top, 0px);
+        inset: 0;
         width: 100%;
-        height: var(--select-vv-height, 100dvh);
+        height: 100dvh;
         max-width: none;
         max-height: none;
         display: flex;
@@ -83,7 +81,7 @@
 
     .select-panel[popover] .select-sheet-surface {
         width: 100%;
-        max-height: min(78dvh, calc(var(--select-vv-height, 100dvh) - 1.5rem));
+        max-height: 78dvh;
         border-bottom-width: 0;
         overscroll-behavior: contain;
         opacity: 1;
@@ -96,6 +94,10 @@
         opacity: 1;
         transform: translateY(0);
         transition: transform 380ms cubic-bezier(0.22, 0.8, 0.2, 1);
+    }
+
+    .select-panel[popover].is-closing .select-sheet-surface {
+        pointer-events: none;
     }
 }
 
