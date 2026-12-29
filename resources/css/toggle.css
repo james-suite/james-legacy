@@ -1,7 +1,12 @@
-/* Transitions.dev toggle geometry, adapted to James's accent colour. */
+/* Toggle switch geometry: keeps James's rectangular rounded thumb with exact integer centering and var(--radius-lg). */
 :root {
     --toggle-dur: var(--duration-medium);
-    --toggle-travel: 14.66px;
+    --toggle-inset: 3px;
+    --toggle-track-width: 44px;
+    --toggle-track-height: 22px;
+    --toggle-thumb-width: 22px;
+    --toggle-thumb-height: 16px;
+    --toggle-travel: calc(var(--toggle-track-width) - var(--toggle-thumb-width) - (var(--toggle-inset) * 2));
     --toggle-ov1: 1px;
     --toggle-ov2: 0px;
     --toggle-track: var(--duration-quick);
@@ -10,12 +15,14 @@
 
 .t-toggle {
     position: relative;
-    width: 44px;
-    height: 22px;
+    display: inline-flex;
+    align-items: center;
+    width: var(--toggle-track-width);
+    height: var(--toggle-track-height);
     border: 0;
     padding: 0;
     cursor: pointer;
-    border-radius: 122px;
+    border-radius: var(--radius-lg);
     background: var(--color-neutral-300);
     -webkit-tap-highlight-color: transparent;
 }
@@ -34,15 +41,15 @@
 
 .t-toggle-thumb {
     position: absolute;
-    top: 3.67px;
-    left: 3.67px;
-    width: 22px;
-    height: 14.67px;
-    border-radius: 122px;
+    top: var(--toggle-inset);
+    left: var(--toggle-inset);
+    width: var(--toggle-thumb-width);
+    height: var(--toggle-thumb-height);
+    border-radius: calc(var(--radius-lg) - var(--toggle-inset));
     background: #fff;
     box-shadow:
-        0 2px 6px rgb(0 0 0 / 5%),
-        0 4px 42px rgb(0 0 0 / 6%);
+        0 1px 2px rgb(0 0 0 / 10%),
+        0 2px 6px rgb(0 0 0 / 6%);
 }
 
 .t-toggle::before {
