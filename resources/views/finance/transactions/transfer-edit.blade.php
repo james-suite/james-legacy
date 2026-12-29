@@ -7,7 +7,7 @@
         </x-breadcrumbs>
     </div>
 
-    <form action="{{ route('financial.transactions.transfer.update', $expense) }}" method="POST" id="transfer-form" x-data="{ isPosted: {{ $isPosted ? 'true' : 'false' }} }">
+    <form action="{{ route('financial.transactions.transfer.update', $expense) }}" method="POST" id="transfer-form" data-warn-unsaved x-data="{ isPosted: {{ $isPosted ? 'true' : 'false' }} }">
         @csrf
         @method('PUT')
 

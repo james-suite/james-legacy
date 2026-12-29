@@ -1,5 +1,5 @@
 <x-layouts.financial>
-    <form action="{{ route('financial.transactions.store') }}" method="POST" id="transaction-form" enctype="multipart/form-data" x-data="{
+    <form action="{{ route('financial.transactions.store') }}" method="POST" id="transaction-form" enctype="multipart/form-data" data-warn-unsaved x-data="{
         mode: {{ Js::from(old('mode', 'single')) }},
         type: {{ Js::from(old('type', $prefill['type'] ?? 'expense')) }},
         targetType: {{ Js::from(old('targetType', $prefill['targetType'] ?? 'account')) }},

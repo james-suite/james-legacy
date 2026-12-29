@@ -46,6 +46,18 @@ it('renders form actions without exposing their Alpine setup as page text', func
         ->assertDontSee('document.getElementById(" transaction-form', false);
 });
 
+it('enables the unsaved-changes guard on transaction forms', function () {
+    $transaction = FinancialTransaction::factory()->create();
+
+    $this->get(route('financial.transactions.create'))
+        ->assertSuccessful()
+        ->assertSee('data-warn-unsaved', false);
+
+    $this->get(route('financial.transactions.edit', $transaction))
+        ->assertSuccessful()
+        ->assertSee('data-warn-unsaved', false);
+});
+
 it('filters transactions by a date range including both boundaries', function () {
     FinancialTransaction::factory()->create(['date' => '2026-08-17']);
     $firstInRange = FinancialTransaction::factory()->create(['date' => '2026-08-18']);

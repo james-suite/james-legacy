@@ -42,7 +42,7 @@
     @endphp
 
     <div class="mt-6">
-        <form action="{{ route('settlements.groups.store') }}" method="POST" enctype="multipart/form-data" id="split-form" x-data="{
+        <form action="{{ route('settlements.groups.store') }}" method="POST" enctype="multipart/form-data" id="split-form" data-warn-unsaved x-data="{
             mode: {{ Js::from(old('mode', 'equal')) }},
             includeMe: {{ Js::from(filter_var(old('include_me', true), FILTER_VALIDATE_BOOLEAN)) }},
             totalAmount: {{ Js::from(old('total_amount', '')) }},

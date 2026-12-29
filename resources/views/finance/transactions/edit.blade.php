@@ -15,7 +15,7 @@
             ? $transaction->tags->firstWhere('pivot.is_primary', true)?->id
             : null;
     @endphp
-    <form action="{{ route('financial.transactions.update', $transaction->id) }}" method="POST" id="transaction-form" enctype="multipart/form-data" x-data="{
+    <form action="{{ route('financial.transactions.update', $transaction->id) }}" method="POST" id="transaction-form" enctype="multipart/form-data" data-warn-unsaved x-data="{
         type: {{ Js::from(old('type', $transaction->type)) }},
         targetType: {{ Js::from(old('targetType', $transaction->invoice ? 'card' : 'account')) }},
         amount: {{ Js::from(old('amount', number_format(abs($transaction->amount), 2, '.', ''))) }},
