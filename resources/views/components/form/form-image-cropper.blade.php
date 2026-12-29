@@ -12,45 +12,72 @@
     isModalOpen: false,
     cropper: null,
     objectUrl: null,
+    errorMessage: null,
+    fail(message) {
+        this.closeModal(true);
+        this.errorMessage = message;
+    },
     fileSelected(event) {
         const file = event.target.files[0];
         if (!file) return;
 
+        this.errorMessage = null;
+        const isHeic = /\.(heic|heif)$/i.test(file.name) || /image\/(heic|heif)/i.test(file.type);
+
         const reader = new FileReader();
+        reader.onerror = () => {
+            this.fail('Não foi possível ler o arquivo selecionado. Tente novamente com outra imagem.');
+        };
         reader.onload = (e) => {
-            this.$refs.cropperImage.src = e.target.result;
-            this.isModalOpen = true;
-            this.$nextTick(async () => {
-                const Cropper = await window.loadCropper();
-                if (!this.isModalOpen) {
-                    return;
-                }
+            const dataUrl = e.target.result;
+            const probe = new Image();
+            probe.onerror = () => {
+                this.fail(
+                    isHeic
+                        ? 'Seu navegador não suporta fotos HEIC/HEIF. Converta para JPG ou PNG e tente novamente.'
+                        : 'Não foi possível abrir esta imagem. Escolha um arquivo JPG, PNG ou WebP válido.'
+                );
+            };
+            probe.onload = () => {
+                this.$refs.cropperImage.src = dataUrl;
+                this.isModalOpen = true;
+                this.$nextTick(async () => {
+                    try {
+                        const Cropper = await window.loadCropper();
+                        if (!this.isModalOpen) {
+                            return;
+                        }
 
-                if (this.cropper) {
-                    this.cropper.destroy();
-                }
+                        if (this.cropper) {
+                            this.cropper.destroy();
+                        }
 
-                this.cropper = new Cropper(this.$refs.cropperImage, {
-                    template: `<cropper-canvas background style=&quot;width: 100%; height: 100%;&quot;>
-                        <cropper-image rotatable scalable translatable></cropper-image>
-                        <cropper-shade hidden></cropper-shade>
-                        <cropper-handle action=&quot;select&quot; plain></cropper-handle>
-                        <cropper-selection initial-coverage=&quot;1&quot; aspect-ratio=&quot;1&quot; movable resizable>
-                            <cropper-grid role=&quot;grid&quot; bordered covered></cropper-grid>
-                            <cropper-crosshair centered></cropper-crosshair>
-                            <cropper-handle action=&quot;move&quot; theme-color=&quot;rgba(255, 255, 255, 0.35)&quot;></cropper-handle>
-                            <cropper-handle action=&quot;n-resize&quot;></cropper-handle>
-                            <cropper-handle action=&quot;e-resize&quot;></cropper-handle>
-                            <cropper-handle action=&quot;s-resize&quot;></cropper-handle>
-                            <cropper-handle action=&quot;w-resize&quot;></cropper-handle>
-                            <cropper-handle action=&quot;ne-resize&quot;></cropper-handle>
-                            <cropper-handle action=&quot;nw-resize&quot;></cropper-handle>
-                            <cropper-handle action=&quot;se-resize&quot;></cropper-handle>
-                            <cropper-handle action=&quot;sw-resize&quot;></cropper-handle>
-                        </cropper-selection>
-                    </cropper-canvas>`,
+                        this.cropper = new Cropper(this.$refs.cropperImage, {
+                            template: `<cropper-canvas background style=&quot;width: 100%; height: 100%;&quot;>
+                                <cropper-image rotatable scalable translatable></cropper-image>
+                                <cropper-shade hidden></cropper-shade>
+                                <cropper-handle action=&quot;select&quot; plain></cropper-handle>
+                                <cropper-selection initial-coverage=&quot;1&quot; aspect-ratio=&quot;1&quot; movable resizable>
+                                    <cropper-grid role=&quot;grid&quot; bordered covered></cropper-grid>
+                                    <cropper-crosshair centered></cropper-crosshair>
+                                    <cropper-handle action=&quot;move&quot; theme-color=&quot;rgba(255, 255, 255, 0.35)&quot;></cropper-handle>
+                                    <cropper-handle action=&quot;n-resize&quot;></cropper-handle>
+                                    <cropper-handle action=&quot;e-resize&quot;></cropper-handle>
+                                    <cropper-handle action=&quot;s-resize&quot;></cropper-handle>
+                                    <cropper-handle action=&quot;w-resize&quot;></cropper-handle>
+                                    <cropper-handle action=&quot;ne-resize&quot;></cropper-handle>
+                                    <cropper-handle action=&quot;nw-resize&quot;></cropper-handle>
+                                    <cropper-handle action=&quot;se-resize&quot;></cropper-handle>
+                                    <cropper-handle action=&quot;sw-resize&quot;></cropper-handle>
+                                </cropper-selection>
+                            </cropper-canvas>`,
+                        });
+                    } catch (error) {
+                        this.fail('Não foi possível carregar o editor de recorte. Recarregue a página e tente novamente.');
+                    }
                 });
-            });
+            };
+            probe.src = dataUrl;
         };
         reader.readAsDataURL(file);
     },
@@ -65,32 +92,50 @@
         }
     },
     async applyCrop() {
-        if (!this.cropper) return;
+        if (!this.cropper) {
+            this.fail('Não foi possível recortar a imagem. Selecione o arquivo novamente.');
+            return;
+        }
 
-        const selection = this.cropper.getCropperSelection();
-        if (!selection) return;
-
-        const canvas = await selection.$toCanvas({
-            width: 500,
-            height: 500,
-        });
-
-        canvas.toBlob((blob) => {
-            if (!blob) return;
-
-            const file = new File([blob], 'avatar.webp', { type: 'image/webp' });
-
-            const dataTransfer = new DataTransfer();
-            dataTransfer.items.add(file);
-            this.$refs.fileInput.files = dataTransfer.files;
-
-            if (this.objectUrl) {
-                URL.revokeObjectURL(this.objectUrl);
+        try {
+            const selection = this.cropper.getCropperSelection();
+            if (!selection) {
+                this.fail('Não foi possível obter a área de recorte. Tente novamente.');
+                return;
             }
-            this.objectUrl = URL.createObjectURL(blob);
-            this.previewUrl = this.objectUrl;
-            this.closeModal(false);
-        }, 'image/webp', 0.9);
+
+            const canvas = await selection.$toCanvas({
+                width: 500,
+                height: 500,
+            });
+            if (!canvas) {
+                this.fail('Não foi possível processar o recorte da imagem. Tente novamente.');
+                return;
+            }
+
+            canvas.toBlob((blob) => {
+                if (!blob) {
+                    this.fail('Não foi possível gerar a imagem recortada. Tente novamente com outra foto.');
+                    return;
+                }
+
+                const file = new File([blob], 'avatar.webp', { type: 'image/webp' });
+
+                const dataTransfer = new DataTransfer();
+                dataTransfer.items.add(file);
+                this.$refs.fileInput.files = dataTransfer.files;
+
+                if (this.objectUrl) {
+                    URL.revokeObjectURL(this.objectUrl);
+                }
+                this.objectUrl = URL.createObjectURL(blob);
+                this.previewUrl = this.objectUrl;
+                this.errorMessage = null;
+                this.closeModal(false);
+            }, 'image/webp', 0.9);
+        } catch (error) {
+            this.fail('Não foi possível processar o recorte da imagem. Tente novamente com outra foto.');
+        }
     }
 }">
     <template x-if="previewUrl">
@@ -116,6 +161,16 @@
     </div>
 
     <x-error name="{{ $name }}" />
+
+    <div
+        x-show="errorMessage"
+        x-cloak
+        role="alert"
+        class="mt-1.5 flex items-center gap-x-2 text-sm text-red-700 animate-shake max-w-xs"
+    >
+        <x-heroicon-m-exclamation-triangle class="size-5 shrink-0" />
+        <span class="font-semibold wrap-break-words" x-text="errorMessage"></span>
+    </div>
 
     <template x-teleport="body">
         <div x-show="isModalOpen" x-effect="isModalOpen ? window.lockAppScroll?.('image-cropper') : window.unlockAppScroll?.('image-cropper')" x-transition.opacity x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 touch-none overscroll-none" @click.self.stop.prevent="closeModal" @keydown.escape.window="closeModal">
