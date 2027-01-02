@@ -154,15 +154,15 @@
         class="mobile-bottom-nav fixed inset-x-0 bottom-0 z-30 border-t border-neutral-200 bg-white lg:hidden"
         aria-label="Navegação inferior mobile"
     >
-        <div class="grid h-14 grid-cols-5 items-stretch">
+        <div class="mx-auto grid h-13 max-w-[22rem] grid-cols-5 items-stretch">
             @php $isDashboard = request()->routeIs('dashboard'); @endphp
             <a
                 href="{{ route('dashboard') }}"
                 @if($isDashboard) aria-current="page" @endif
-                class="relative flex min-h-12 flex-col items-center justify-center gap-1 text-xxs font-semibold transition-colors {{ $isDashboard ? 'text-brand-700' : 'text-neutral-600' }}"
+                class="relative flex min-h-11 flex-col items-center justify-center gap-0.5 text-xxs font-semibold transition-colors {{ $isDashboard ? 'text-brand-700' : 'text-neutral-600' }}"
             >
                 @if($isDashboard)
-                    <span class="absolute top-0 inset-x-5 h-0.5 rounded-b bg-accent" aria-hidden="true"></span>
+                    <span class="absolute top-0 inset-x-4 h-0.5 rounded-b bg-accent" aria-hidden="true"></span>
                 @endif
                 <x-heroicon-o-home class="size-5 shrink-0" />
                 <span>Dashboard</span>
@@ -172,10 +172,10 @@
             <a
                 href="{{ route('financial.dashboard') }}"
                 @if($isFinancial) aria-current="page" @endif
-                class="relative flex min-h-12 flex-col items-center justify-center gap-1 text-xxs font-semibold transition-colors {{ $isFinancial ? 'text-brand-700' : 'text-neutral-600' }}"
+                class="relative flex min-h-11 flex-col items-center justify-center gap-0.5 text-xxs font-semibold transition-colors {{ $isFinancial ? 'text-brand-700' : 'text-neutral-600' }}"
             >
                 @if($isFinancial)
-                    <span class="absolute top-0 inset-x-5 h-0.5 rounded-b bg-accent" aria-hidden="true"></span>
+                    <span class="absolute top-0 inset-x-4 h-0.5 rounded-b bg-accent" aria-hidden="true"></span>
                 @endif
                 <x-heroicon-o-banknotes class="size-5 shrink-0" />
                 <span>Finanças</span>
@@ -183,13 +183,13 @@
 
             <button
                 type="button"
-                class="flex min-h-12 cursor-pointer flex-col items-center justify-center transition-transform motion-duration-quick active:scale-95"
+                class="flex min-h-11 cursor-pointer flex-col items-center justify-center transition-transform motion-duration-quick active:scale-95"
                 aria-label="Criar novo"
                 :aria-expanded="(sheet === 'create').toString()"
                 @click="sheet = sheet === 'create' ? null : 'create'"
             >
-                <span class="-mt-2 inline-flex size-11 items-center justify-center rounded-xl border-2 border-white dark:border-neutral-200 bg-accent text-neutral-950 shadow-md transition-colors motion-duration-quick">
-                    <x-heroicon-o-plus class="size-6 stroke-2 transition-transform motion-duration-fast motion-ease-smooth-out" x-bind:class="{ 'rotate-45': sheet === 'create' }" />
+                <span class="-mt-1.5 inline-flex size-10 items-center justify-center rounded-xl border-2 border-white dark:border-neutral-200 bg-accent text-neutral-950 shadow-md transition-colors motion-duration-quick">
+                    <x-heroicon-o-plus class="size-5 stroke-2" />
                 </span>
             </button>
 
@@ -197,10 +197,10 @@
             <a
                 href="{{ route('settlements.index') }}"
                 @if($isSettlements) aria-current="page" @endif
-                class="relative flex min-h-12 flex-col items-center justify-center gap-1 text-xxs font-semibold transition-colors {{ $isSettlements ? 'text-brand-700' : 'text-neutral-600' }}"
+                class="relative flex min-h-11 flex-col items-center justify-center gap-0.5 text-xxs font-semibold transition-colors {{ $isSettlements ? 'text-brand-700' : 'text-neutral-600' }}"
             >
                 @if($isSettlements)
-                    <span class="absolute top-0 inset-x-5 h-0.5 rounded-b bg-accent" aria-hidden="true"></span>
+                    <span class="absolute top-0 inset-x-4 h-0.5 rounded-b bg-accent" aria-hidden="true"></span>
                 @endif
                 <x-heroicon-o-scale class="size-5 shrink-0" />
                 <span>Acertos</span>
@@ -208,7 +208,7 @@
 
             <button
                 type="button"
-                class="relative flex min-h-12 cursor-pointer flex-col items-center justify-center gap-1 text-xxs font-semibold transition-[color,transform] motion-duration-quick active:scale-95"
+                class="relative flex min-h-11 cursor-pointer flex-col items-center justify-center gap-0.5 text-xxs font-semibold transition-[color,transform] motion-duration-quick active:scale-95"
                 :class="sheet === 'more' ? 'text-brand-700' : 'text-neutral-600'"
                 aria-label="Mais módulos"
                 :aria-expanded="(sheet === 'more').toString()"

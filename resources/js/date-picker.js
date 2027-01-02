@@ -233,6 +233,7 @@ export default function jamesDatePicker({
         missing: false,
         isDisabled: false,
         isMobile: false,
+        keyboardOpen: false,
         bodyScrollLocked: false,
         prevBodyOverflow: '',
         snapshotStart: '',
@@ -1213,9 +1214,21 @@ export default function jamesDatePicker({
 
         positionPanel() {
             if (this.isMobile) {
+                const vv = typeof window !== 'undefined' ? window.visualViewport : null;
+                if (vv) {
+                    const kbOpen = window.innerHeight - vv.height > 80;
+                    this.keyboardOpen = kbOpen;
+                    if (kbOpen) {
+                        this.panelStyle = `top: ${Math.round(vv.offsetTop)}px; bottom: auto; height: ${Math.round(vv.height)}px;`;
+                        return;
+                    }
+                } else {
+                    this.keyboardOpen = false;
+                }
                 this.panelStyle = '';
                 return;
             }
+            this.keyboardOpen = false;
             const trigger = this.$refs.trigger;
             const panel = this.$refs.panel;
             if (!trigger || !panel) {
@@ -1284,6 +1297,8 @@ export default function jamesDatePicker({
             };
             window.addEventListener('resize', this.repositionHandler, { passive: true });
             window.addEventListener('scroll', this.repositionHandler, { passive: true, capture: true });
+            window.visualViewport?.addEventListener('resize', this.repositionHandler, { passive: true });
+            window.visualViewport?.addEventListener('scroll', this.repositionHandler, { passive: true });
         },
 
         detachPositionListeners() {
@@ -1292,6 +1307,8 @@ export default function jamesDatePicker({
             }
             window.removeEventListener('resize', this.repositionHandler);
             window.removeEventListener('scroll', this.repositionHandler, { capture: true });
+            window.visualViewport?.removeEventListener('resize', this.repositionHandler);
+            window.visualViewport?.removeEventListener('scroll', this.repositionHandler);
             this.repositionHandler = null;
         },
 
@@ -1372,6 +1389,7 @@ export default function jamesDatePicker({
             this.visible = false;
             this.closing = false;
             this.ready = false;
+            this.keyboardOpen = false;
             this.hoverDate = '';
             this.navDirection = '';
             this.rightNavDirection = '';

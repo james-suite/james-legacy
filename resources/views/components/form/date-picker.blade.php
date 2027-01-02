@@ -119,6 +119,7 @@
         class="date-panel z-50"
         x-ref="panel"
         x-bind:data-direction="upwards ? 'up' : 'down'"
+        x-bind:data-keyboard-open="keyboardOpen ? 'true' : null"
         x-bind:class="{ 'is-open': visible && !closing, 'is-closing': closing }"
         x-bind:style="panelStyle"
     >

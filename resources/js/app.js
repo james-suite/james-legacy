@@ -5,6 +5,7 @@ import jamesCommandPalette from './command-palette';
 import jamesDatePicker from './date-picker';
 import { registerSheetDragDirective } from './sheet-drag';
 import initUnsavedChangesGuard from './unsaved-changes';
+import initScrollFades from './scroll-fade';
 
 let echartsLoader;
 let easyMdeLoader;
@@ -74,3 +75,4 @@ Alpine.data('jamesDatePicker', jamesDatePicker);
 
 Alpine.start();
 initUnsavedChangesGuard();
+initScrollFades();
