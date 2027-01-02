@@ -141,7 +141,7 @@
                         <div class="sheet-grabber" aria-hidden="true"></div>
                     </div>
 
-                    <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain touch-pan-y bg-white px-4 pt-2 pb-4 sm:overflow-visible sm:p-6 sm:pb-4 {{ $hideFooter || !$hasIcon ? 'sheet-safe-bottom sm-sheet-reset-bottom' : '' }}">
+                    <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain touch-pan-y bg-white px-4 pt-2 pb-4 sm:overflow-visible sm:p-6 {{ $hideFooter || !$hasIcon ? 'max-sm:pb-[max(0.75rem,env(safe-area-inset-bottom,0px))]' : 'sm:pb-4' }}">
                         <div class="{{ $hasIcon ? 'sm:flex sm:items-start' : '' }}">
                             @if($confirmVariant === 'danger')
                                 <div class="mx-auto flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-red-100 sm:mx-0 sm:h-10 sm:w-10">
@@ -183,7 +183,7 @@
                     </div>
                     
                     @if(!$hideFooter && $hasIcon)
-                        <div class="sheet-safe-bottom sm-sheet-reset-bottom shrink-0 bg-neutral-50 px-4 pt-3 sm:flex sm:flex-row-reverse sm:px-6 sm:py-3">
+                        <div class="max-sm:pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] shrink-0 bg-neutral-50 px-4 pt-3 sm:flex sm:flex-row-reverse sm:px-6 sm:py-3">
                             <div class="sm:ml-3 sm:w-auto" @click="closeModal(); $dispatch('modal-confirm')">
                                 {{ $slot }}
                             </div>

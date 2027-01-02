@@ -197,9 +197,10 @@
                                 <input type="hidden" name="create_transaction" value="0">
                             @endif
 
-                            <div class="flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-neutral-100">
-                                <a href="{{ $settleUrl }}" class="text-sm font-medium text-neutral-500 hover:text-neutral-900 text-center sm:text-left">
-                                    Mais opções (anexos, cartão, tags)
+                            <div class="flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-neutral-100">
+                                <a href="{{ $settleUrl }}" class="group inline-flex flex-col text-center sm:text-left">
+                                    <span class="text-sm font-medium text-neutral-600 group-hover:text-neutral-900 transition-colors">Mais opções</span>
+                                    <span class="text-xs text-neutral-400">Anexos, cartão e tags</span>
                                 </a>
 
                                 <div class="flex justify-end gap-2 shrink-0">

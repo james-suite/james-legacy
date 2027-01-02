@@ -407,9 +407,10 @@
                             <x-form-input name="date" id="quick-settlement-date" label="Data" type="date" required x-model="quickDate" />
                         </div>
 
-                        <div class="flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-neutral-100">
-                            <a class="text-sm font-medium text-neutral-500 hover:text-neutral-900 text-center sm:text-left" :href="quickContactId ? '{{ route('settlements.create', ['contact' => '__CONTACT__']) }}'.replace('__CONTACT__', quickContactId) : '#'">
-                                Mais opções (conta, cartão, anexos)
+                        <div class="flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-neutral-100">
+                            <a class="group inline-flex flex-col text-center sm:text-left" :href="quickContactId ? '{{ route('settlements.create', ['contact' => '__CONTACT__']) }}'.replace('__CONTACT__', quickContactId) : '#'">
+                                <span class="text-sm font-medium text-neutral-600 group-hover:text-neutral-900 transition-colors">Mais opções</span>
+                                <span class="text-xs text-neutral-400">Conta, cartão e anexos</span>
                             </a>
 
                             <div class="flex justify-end gap-2 shrink-0">
