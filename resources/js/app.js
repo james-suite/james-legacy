@@ -3,6 +3,7 @@ import nfceImport from './nfce-import';
 import jamesSelect from './select';
 import jamesCommandPalette from './command-palette';
 import jamesDatePicker from './date-picker';
+import { registerSheetDragDirective } from './sheet-drag';
 import initUnsavedChangesGuard from './unsaved-changes';
 
 let echartsLoader;
@@ -63,6 +64,8 @@ window.unlockAppScroll = (token) => {
 };
 
 window.Alpine = Alpine;
+
+registerSheetDragDirective(Alpine);
 
 Alpine.data('nfceImport', nfceImport);
 Alpine.data('jamesSelect', jamesSelect);

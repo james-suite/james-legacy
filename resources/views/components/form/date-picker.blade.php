@@ -114,36 +114,41 @@
 
     <div
         id="{{ $pickerId }}-panel"
-        x-ref="panel"
         popover="manual"
-        x-bind:data-direction="upwards ? 'up' : 'down'"
-        x-bind:class="{ 'is-open': open && !closing, 'is-closing': closing }"
-        x-bind:style="panelStyle"
         class="date-panel z-50"
+        x-ref="panel"
+        x-bind:data-direction="upwards ? 'up' : 'down'"
+        x-bind:class="{ 'is-open': visible && !closing, 'is-closing': closing }"
+        x-bind:style="panelStyle"
     >
         <div
             class="date-sheet-backdrop fixed inset-0 bg-neutral-950/50 touch-none overscroll-none md:hidden"
-            x-on:click.stop.prevent="close(false)"
+            data-sheet-backdrop
             aria-hidden="true"
+            x-on:click.stop.prevent="close(false)"
         ></div>
 
         <div
             role="dialog"
             aria-label="Selecionar data"
+            class="date-sheet-surface sheet-safe-bottom md-sheet-reset-bottom-3 relative z-10 w-full overflow-y-auto overscroll-contain touch-pan-y rounded-t-2xl border border-neutral-200 bg-white px-3 pt-0 shadow-lg md:rounded-xl md:p-3"
             x-bind:aria-modal="isMobile ? 'true' : null"
-            class="date-sheet-surface relative z-10 w-full overflow-y-auto overscroll-contain touch-pan-y rounded-t-xl border border-neutral-200 bg-white p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-lg md:rounded-xl md:pb-3"
+            x-sheet-drag="{ media: '(max-width: 767px)', isOpen: () => open && !closing, dismiss: () => close(false, false, true) }"
         >
         {{-- Cabeçalho mobile do bottom sheet --}}
-        <div class="mb-2 flex items-center justify-between border-b border-neutral-100 pb-2 md:hidden">
-            <span class="text-sm font-semibold text-neutral-900">Selecionar data</span>
-            <button
-                type="button"
-                x-on:click="close(true)"
-                aria-label="Fechar"
-                class="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 active:scale-95"
-            >
-                <x-heroicon-m-x-mark class="size-4" />
-            </button>
+        <div data-sheet-handle class="mb-2 border-b border-neutral-100 pb-2 md:hidden">
+            <div class="sheet-grabber" aria-hidden="true"></div>
+            <div class="flex items-center justify-between">
+                <span class="text-sm font-semibold text-neutral-900">Selecionar data</span>
+                <button
+                    type="button"
+                    aria-label="Fechar"
+                    class="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 active:scale-95"
+                    x-on:click="close(true)"
+                >
+                    <x-heroicon-m-x-mark class="size-4" />
+                </button>
+            </div>
         </div>
 
         {{-- Cabeçalho --}}

@@ -187,6 +187,7 @@ export default function jamesDatePicker({
         closing: false,
         closeTimer: null,
         open: false,
+        visible: false,
         ready: false,
         upwards: false,
         panelStyle: '',
@@ -1005,6 +1006,7 @@ export default function jamesDatePicker({
             }
             clearTimeout(this.closeTimer);
             this.closing = false;
+            this.visible = false;
             this.ready = false;
             this.isMobile = this.detectMobile();
             this.snapshotStart = this.startValue;
@@ -1043,10 +1045,12 @@ export default function jamesDatePicker({
                         this.$refs.panel.showPopover();
                     }
                 } catch {}
+                void this.$refs.panel?.offsetHeight;
                 this.positionPanel();
                 this.attachPositionListeners();
                 requestAnimationFrame(() => {
                     if (this.open && !this.closing) {
+                        this.visible = true;
                         this.ready = true;
                     }
                 });
@@ -1068,6 +1072,7 @@ export default function jamesDatePicker({
             } catch {}
             this.unlockBodyScroll();
             this.open = false;
+            this.visible = false;
             this.closing = false;
             this.ready = false;
             this.hoverDate = '';
@@ -1080,7 +1085,7 @@ export default function jamesDatePicker({
             }
         },
 
-        close(refocus = true, committed = false) {
+        close(refocus = true, committed = false, immediate = false) {
             if (!this.open || this.closing) {
                 return;
             }
@@ -1090,10 +1095,16 @@ export default function jamesDatePicker({
                 this.hasPendingChanges = false;
             }
             this.detachPositionListeners();
-
-            const duration = this.isMobile ? 180 : 110;
-            this.closing = true;
             clearTimeout(this.closeTimer);
+
+            this.closing = true;
+            this.visible = false;
+            if (immediate) {
+                this.finishClose(refocus);
+                return;
+            }
+
+            const duration = this.isMobile ? 240 : 110;
             this.closeTimer = setTimeout(() => this.finishClose(refocus), duration);
         },
     };

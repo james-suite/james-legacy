@@ -103,7 +103,9 @@
             
 
             <div class="fixed inset-0 bg-neutral-900/50 touch-none overscroll-none transition-opacity"
+                 data-sheet-backdrop
                  aria-hidden="true"
+                 x-ref="backdrop"
                  x-show="open"
                  x-transition:enter="motion-ease-smooth-out motion-duration-fast"
                  x-transition:enter-start="opacity-0"
@@ -114,27 +116,32 @@
                  @click.stop.prevent="closeModal()"></div>
 
 
-            <div class="relative z-10 flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0"
+            <div class="relative z-10 flex min-h-full items-end justify-center p-0 text-center sm:items-center sm:p-4"
                  @click.self.stop.prevent="closeModal()">
                 <div
-                     x-ref="panel"
-                     class="relative transform overflow-hidden rounded-xl border border-neutral-200 bg-white text-left transition-all sm:my-8 sm:w-full {{ $maxWidth }}"
+                     class="sheet-modal-panel relative flex w-full flex-col overflow-hidden rounded-t-2xl rounded-b-none border border-b-0 border-neutral-200 bg-white text-left shadow-lg transition-[transform,opacity] sm:my-8 sm:block sm:w-full sm:rounded-xl sm:border-b {{ $maxWidth }}"
                      id="{{ $modalId }}"
                      role="dialog"
                      aria-modal="true"
                      aria-labelledby="{{ $titleId }}"
                      @if ($message || isset($content)) aria-describedby="{{ $descriptionId }}" @endif
                      tabindex="-1"
+                     x-ref="panel"
                      @keydown.tab.prevent="trapFocus($event)"
                      x-show="open"
                      x-transition:enter="motion-ease-smooth-out motion-duration-fast"
-                     x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:motion-scale-large"
-                     x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
+                     x-transition:enter-start="translate-y-full sm:translate-y-0 sm:opacity-0 sm:motion-scale-large"
+                     x-transition:enter-end="translate-y-0 sm:opacity-100 sm:scale-100"
                      x-transition:leave="motion-ease-smooth-out motion-duration-quick"
-                     x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
-                     x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:motion-scale-large">
-                    
-                    <div class="bg-white px-4 pb-4 pt-5 sm:p-6 sm:pb-4">
+                     x-transition:leave-start="translate-y-0 sm:opacity-100 sm:scale-100"
+                     x-transition:leave-end="translate-y-full sm:translate-y-0 sm:opacity-0 sm:motion-scale-large"
+                     x-sheet-drag="{ media: '(max-width: 639px)', backdrop: () => $refs.backdrop, isOpen: () => open, dismiss: () => closeModal() }">
+
+                    <div data-sheet-handle class="shrink-0 bg-white sm:hidden">
+                        <div class="sheet-grabber" aria-hidden="true"></div>
+                    </div>
+
+                    <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain touch-pan-y bg-white px-4 pt-2 pb-4 sm:overflow-visible sm:p-6 sm:pb-4 {{ $hideFooter || !$hasIcon ? 'sheet-safe-bottom sm-sheet-reset-bottom' : '' }}">
                         <div class="{{ $hasIcon ? 'sm:flex sm:items-start' : '' }}">
                             @if($confirmVariant === 'danger')
                                 <div class="mx-auto flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-red-100 sm:mx-0 sm:h-10 sm:w-10">
@@ -154,7 +161,7 @@
                                 </div>
                             @endif
                             <div class="{{ $hasIcon ? 'mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left' : '' }} w-full">
-                                <h3 class="text-base font-semibold leading-6 text-neutral-900 {{ $hasIcon ? '' : 'mb-4' }}" id="{{ $titleId }}">
+                                <h3 data-sheet-handle class="text-base font-semibold leading-6 text-neutral-900 {{ $hasIcon ? '' : 'mb-4' }}" id="{{ $titleId }}">
                                     {{ $title }}
                                 </h3>
                                 <div class="{{ $hasIcon ? 'mt-2' : '' }}" id="{{ $descriptionId }}">
@@ -176,7 +183,7 @@
                     </div>
                     
                     @if(!$hideFooter && $hasIcon)
-                        <div class="bg-neutral-50 px-4 py-3 sm:flex sm:flex-row-reverse sm:px-6">
+                        <div class="sheet-safe-bottom sm-sheet-reset-bottom shrink-0 bg-neutral-50 px-4 pt-3 sm:flex sm:flex-row-reverse sm:px-6 sm:py-3">
                             <div class="sm:ml-3 sm:w-auto" @click="closeModal(); $dispatch('modal-confirm')">
                                 {{ $slot }}
                             </div>

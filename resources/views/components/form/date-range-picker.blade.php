@@ -120,27 +120,30 @@
 
     <div
         id="{{ $pickerId }}-panel"
-        x-ref="panel"
         popover="manual"
-        x-bind:data-direction="upwards ? 'up' : 'down'"
-        x-bind:class="{ 'is-open': open && !closing, 'is-closing': closing, 'is-ready': ready && open && !closing }"
-        x-bind:style="panelStyle"
         class="date-panel z-50"
+        x-ref="panel"
+        x-bind:data-direction="upwards ? 'up' : 'down'"
+        x-bind:class="{ 'is-open': visible && !closing, 'is-closing': closing, 'is-ready': ready && open && !closing }"
+        x-bind:style="panelStyle"
     >
         <div
             class="date-sheet-backdrop fixed inset-0 bg-neutral-950/50 touch-none overscroll-none md:hidden"
-            x-on:click.stop.prevent="close(false)"
+            data-sheet-backdrop
             aria-hidden="true"
+            x-on:click.stop.prevent="close(false)"
         ></div>
 
         <div
             role="dialog"
             aria-label="Selecionar período"
+            class="date-sheet-surface relative z-10 flex w-full flex-col overflow-hidden overscroll-contain rounded-t-2xl border border-neutral-200 bg-white shadow-lg md:rounded-xl"
             x-bind:aria-modal="isMobile ? 'true' : null"
-            class="date-sheet-surface relative z-10 flex w-full flex-col overflow-hidden overscroll-contain rounded-t-xl border border-neutral-200 bg-white shadow-lg md:rounded-xl"
+            x-sheet-drag="{ media: '(max-width: 767px)', isOpen: () => open && !closing, dismiss: () => close(false, false, true) }"
         >
         {{-- Resumo vivo e alternância Período / Dia único --}}
-        <div class="flex shrink-0 flex-col gap-2 border-b border-neutral-100 bg-neutral-50 px-3.5 py-2.5 md:py-2">
+        <div data-sheet-handle class="flex shrink-0 flex-col gap-2 border-b border-neutral-100 bg-neutral-50 px-3.5 pb-2.5 md:py-2">
+            <div class="sheet-grabber md:hidden" aria-hidden="true"></div>
             <div class="flex items-center justify-between gap-2">
                 @if ($allowSingleDay)
                     <div role="tablist" aria-label="Modo de seleção de data" class="relative grid shrink-0 grid-cols-2 items-center rounded-lg bg-neutral-200/70 p-0.5">

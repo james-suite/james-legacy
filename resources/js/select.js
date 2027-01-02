@@ -500,15 +500,19 @@ export default function jamesSelect({
             }
         },
 
-        close(refocus = true) {
+        close(refocus = true, immediate = false) {
             if (!this.open || this.closing) {
                 return;
             }
             const gen = ++this.transitionGen;
             this.detachPositionListeners();
+            clearTimeout(this.closeTimer);
             this.closing = true;
             this.visible = false;
-            clearTimeout(this.closeTimer);
+            if (immediate) {
+                this.finishClose(refocus, gen);
+                return;
+            }
             const duration = this.closeDuration();
             this.closeTimer = setTimeout(() => this.finishClose(refocus, gen), duration);
         },

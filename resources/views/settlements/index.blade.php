@@ -319,7 +319,7 @@
         <!-- Active Bar -->
         <template x-teleport="body">
             <div
-                class="fixed inset-x-3 bottom-20 z-20 mx-auto grid max-w-2xl grid-cols-[auto_1fr_auto] items-center gap-3 rounded-xl border border-neutral-200 bg-white p-4 shadow-lg sm:inset-x-6 sm:gap-6 lg:bottom-3 lg:left-72 lg:right-8"
+                class="bottom-above-mobile-nav fixed inset-x-3 z-20 mx-auto grid max-w-2xl grid-cols-[auto_1fr_auto] items-center gap-3 rounded-xl border border-neutral-200 bg-white p-4 shadow-lg sm:inset-x-6 sm:gap-6 lg:bottom-3 lg:left-72 lg:right-8"
                 style="display: none;"
                 data-selection-action-bar
                 role="toolbar"

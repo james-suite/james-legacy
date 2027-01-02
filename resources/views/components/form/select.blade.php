@@ -220,26 +220,31 @@
     >
         <div
             class="select-sheet-backdrop fixed inset-0 bg-neutral-950/50 touch-none overscroll-none md:hidden"
-            x-on:click.stop.prevent="close(false)"
+            data-sheet-backdrop
             aria-hidden="true"
+            x-on:click.stop.prevent="close(false)"
         ></div>
 
         <div
+            class="select-sheet-surface sheet-safe-bottom-sm md-sheet-reset-bottom relative z-10 flex w-full flex-col overflow-hidden rounded-t-2xl border border-neutral-200 bg-white shadow-lg md:rounded-xl"
             x-bind:role="isMobile ? 'dialog' : null"
             x-bind:aria-modal="isMobile ? 'true' : null"
             x-bind:aria-label="isMobile ? sheetTitle() : null"
-            class="select-sheet-surface relative z-10 flex w-full flex-col overflow-hidden rounded-t-xl border border-neutral-200 bg-white pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-lg md:rounded-xl md:pb-0"
+            x-sheet-drag="{ media: '(max-width: 767px)', isOpen: () => open && !closing, dismiss: () => close(false, true) }"
         >
-            <div class="flex shrink-0 items-center justify-between gap-2 border-b border-neutral-100 py-1.5 pl-4 pr-1.5 md:hidden">
-                <span class="min-w-0 truncate text-sm font-semibold text-neutral-900" x-text="sheetTitle()"></span>
-                <button
-                    type="button"
-                    x-on:click.stop.prevent="close(false)"
-                    aria-label="Fechar"
-                    class="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-lg text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 active:scale-95 transition-colors motion-duration-quick"
-                >
-                    <x-heroicon-m-x-mark class="size-5" />
-                </button>
+            <div data-sheet-handle class="shrink-0 border-b border-neutral-100 md:hidden">
+                <div class="sheet-grabber" aria-hidden="true"></div>
+                <div class="flex items-center justify-between gap-2 pb-1.5 pl-4 pr-1.5">
+                    <span class="min-w-0 truncate text-sm font-semibold text-neutral-900" x-text="sheetTitle()"></span>
+                    <button
+                        type="button"
+                        aria-label="Fechar"
+                        class="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-lg text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 active:scale-95 transition-colors motion-duration-quick"
+                        x-on:click.stop.prevent="close(false)"
+                    >
+                        <x-heroicon-m-x-mark class="size-5" />
+                    </button>
+                </div>
             </div>
 
             <div

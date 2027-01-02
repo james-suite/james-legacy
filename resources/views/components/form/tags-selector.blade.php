@@ -223,25 +223,30 @@
 
     <!-- Modal -->
     <template x-teleport="body">
-        <div x-show="open" x-effect="open ? window.lockAppScroll?.(@js('tags-' . $selectorId)) : window.unlockAppScroll?.(@js('tags-' . $selectorId))" style="display: none;" class="fixed inset-0 z-50 overflow-y-auto overscroll-contain" @keydown.escape.window="if (open) closeModal()">
-            <div class="fixed inset-0 bg-neutral-900/50 touch-none overscroll-none transition-opacity" @click.stop.prevent="closeModal()" x-show="open" x-transition.opacity></div>
+        <div class="fixed inset-0 z-50 overflow-y-auto overscroll-contain" style="display: none;" x-show="open" x-effect="open ? window.lockAppScroll?.(@js('tags-' . $selectorId)) : window.unlockAppScroll?.(@js('tags-' . $selectorId))" @keydown.escape.window="if (open) closeModal()">
+            <div class="fixed inset-0 bg-neutral-900/50 touch-none overscroll-none transition-opacity" data-sheet-backdrop aria-hidden="true" x-ref="backdrop" x-show="open" x-transition.opacity @click.stop.prevent="closeModal()"></div>
 
-            <div class="relative z-10 flex min-h-full items-center justify-center p-4 text-center sm:p-0" @click.self.stop.prevent="closeModal()">
-                <div x-show="open"
-                     id="{{ $selectorId }}-dialog"
+            <div class="relative z-10 flex min-h-full items-end justify-center p-0 text-center sm:items-center sm:p-4" @click.self.stop.prevent="closeModal()">
+                <div id="{{ $selectorId }}-dialog"
                      role="dialog"
                      aria-modal="true"
                      aria-labelledby="{{ $dialogTitleId }}"
+                     class="sheet-modal-panel sheet-safe-bottom sm-sheet-reset-bottom relative flex max-h-[85vh] w-full flex-col overflow-hidden rounded-t-2xl rounded-b-none bg-white text-left shadow-xl transition-[transform,opacity] sm:my-8 sm:max-w-3xl sm:rounded-2xl"
+                     x-show="open"
                      x-transition:enter="motion-ease-smooth-out motion-duration-fast"
-                     x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:motion-scale-large"
-                     x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
+                     x-transition:enter-start="translate-y-full sm:translate-y-0 sm:opacity-0 sm:motion-scale-large"
+                     x-transition:enter-end="translate-y-0 sm:opacity-100 sm:scale-100"
                      x-transition:leave="motion-ease-smooth-out motion-duration-quick"
-                     x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
-                     x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:motion-scale-large"
-                     class="relative transform rounded-2xl bg-white text-left shadow-xl transition-all sm:my-8 w-full sm:max-w-3xl flex flex-col max-h-[85vh]">
+                     x-transition:leave-start="translate-y-0 sm:opacity-100 sm:scale-100"
+                     x-transition:leave-end="translate-y-full sm:translate-y-0 sm:opacity-0 sm:motion-scale-large"
+                     x-sheet-drag="{ media: '(max-width: 639px)', backdrop: () => $refs.backdrop, isOpen: () => open, dismiss: () => closeModal() }">
+
+                    <div data-sheet-handle class="shrink-0 bg-white sm:hidden">
+                        <div class="sheet-grabber" aria-hidden="true"></div>
+                    </div>
 
                     <!-- Header -->
-                    <div class="px-6 py-4 border-b border-neutral-100 flex items-center justify-between shrink-0 bg-white rounded-t-2xl">
+                    <div data-sheet-handle class="flex shrink-0 items-center justify-between border-b border-neutral-100 bg-white px-6 py-3 sm:rounded-t-2xl sm:py-4">
                         <div>
                             <h3 id="{{ $dialogTitleId }}" class="text-lg font-bold text-neutral-900">Selecione as Tags</h3>
                             <p class="text-sm text-neutral-500">Marque as tags relacionadas. Clique na estrela para definir a principal.</p>
