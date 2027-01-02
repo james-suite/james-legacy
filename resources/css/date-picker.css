@@ -28,6 +28,13 @@
     outline-color: var(--color-red-600) !important;
 }
 
+@media (hover: hover) and (pointer: fine) {
+    .date-day-btn:hover {
+        background-color: var(--color-neutral-100);
+        color: var(--color-neutral-900);
+    }
+}
+
 @keyframes date-popover-in {
     from {
         opacity: 0;

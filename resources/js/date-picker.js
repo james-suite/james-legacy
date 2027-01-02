@@ -14,7 +14,8 @@ const MONTHS_FULL = [
 ];
 
 const MONTHS_SHORT = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
-const WEEKDAYS = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
+const WEEKDAYS = ['Do', 'Se', 'Te', 'Qu', 'Qi', 'Se', 'Sá'];
+const WEEKDAYS_FULL = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
 
 function pad2(n) {
     return String(n).padStart(2, '0');
@@ -112,6 +113,54 @@ function formatBr(iso) {
     return `${pad2(parsed.day)}/${pad2(parsed.month + 1)}/${parsed.year}`;
 }
 
+function formatBrLong(iso) {
+    const parsed = parseIso(iso);
+    if (!parsed) {
+        return '';
+    }
+    const date = new Date(parsed.year, parsed.month, parsed.day);
+    const weekday = WEEKDAYS_FULL[date.getDay()];
+    const month = MONTHS_FULL[parsed.month].toLowerCase();
+    return `${weekday}, ${pad2(parsed.day)} de ${month} de ${parsed.year}`;
+}
+
+function isValidCalendarDate(year, month, day) {
+    if (year < 1000 || year > 9999 || month < 1 || month > 12 || day < 1 || day > 31) {
+        return false;
+    }
+    const date = new Date(year, month - 1, day);
+    return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
+}
+
+function parseBrDate(input) {
+    if (!input || typeof input !== 'string') {
+        return null;
+    }
+    const trimmed = input.trim();
+    const isoParsed = parseIso(trimmed);
+    if (isoParsed && isValidCalendarDate(isoParsed.year, isoParsed.month + 1, isoParsed.day)) {
+        return toIso(isoParsed.year, isoParsed.month, isoParsed.day);
+    }
+
+    const match = trimmed.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2}|\d{4})$/);
+    if (!match) {
+        return null;
+    }
+
+    const day = Number(match[1]);
+    const month = Number(match[2]);
+    let year = Number(match[3]);
+    if (match[3].length === 2) {
+        year += year >= 70 ? 1900 : 2000;
+    }
+
+    if (!isValidCalendarDate(year, month, day)) {
+        return null;
+    }
+
+    return toIso(year, month - 1, day);
+}
+
 function presetBounds(preset) {
     const today = todayIso();
     const parsed = parseIso(today);
@@ -167,6 +216,11 @@ export default function jamesDatePicker({
         defaultSelectionMode,
         selectionMode: defaultSelectionMode === 'single' ? 'single' : 'range',
         value: String(initialValue ?? ''),
+        typingMode: false,
+        segDay: '',
+        segMonth: '',
+        segYear: '',
+        typedTouched: false,
         startValue: String(initialStart ?? ''),
         endValue: String(initialEnd ?? ''),
         hoverDate: '',
@@ -422,22 +476,61 @@ export default function jamesDatePicker({
             return Array.from({ length: 12 }, (_, idx) => start + idx);
         },
 
+        get typedIso() {
+            if (!this.segDay || !this.segMonth || this.segYear.length !== 4) {
+                return null;
+            }
+            const day = Number(this.segDay);
+            const month = Number(this.segMonth);
+            const year = Number(this.segYear);
+            if (!isValidCalendarDate(year, month, day)) {
+                return null;
+            }
+            return toIso(year, month - 1, day);
+        },
+
+        get typedPreview() {
+            return this.typedIso ? formatBrLong(this.typedIso) : '';
+        },
+
+        get typedError() {
+            const hasAny = this.segDay !== '' || this.segMonth !== '' || this.segYear !== '';
+            if (!hasAny) {
+                return '';
+            }
+            const isComplete = this.segDay.length >= 1 && this.segMonth.length >= 1 && this.segYear.length === 4;
+            if ((isComplete || this.typedTouched) && !this.typedIso) {
+                return 'Data inválida. Verifique dia, mês e ano.';
+            }
+            return '';
+        },
+
         get primaryGrid() {
-            return this.buildMonthGrid(this.viewYear, this.viewMonth);
+            return this.buildMonthGrid(this.viewYear, this.viewMonth, this.mode === 'single');
         },
 
         get secondaryGrid() {
-            return this.buildMonthGrid(this.rightYear, this.rightMonth);
+            return this.buildMonthGrid(this.rightYear, this.rightMonth, false);
         },
 
-        buildMonthGrid(year, month) {
+        buildMonthGrid(year, month, includeOutsideDays = false) {
             const firstDay = new Date(year, month, 1).getDay();
             const daysInMonth = new Date(year, month + 1, 0).getDate();
             const today = todayIso();
             const cells = [];
 
-            for (let i = 0; i < firstDay; i++) {
-                cells.push({ empty: true, key: `pad-pre-${year}-${month}-${i}`, col: i % 7 });
+            if (includeOutsideDays) {
+                const prev = addMonths(year, month, -1);
+                const prevDays = new Date(prev.year, prev.month + 1, 0).getDate();
+                for (let i = firstDay - 1; i >= 0; i--) {
+                    const day = prevDays - i;
+                    const iso = toIso(prev.year, prev.month, day);
+                    cells.push({ empty: false, key: iso, iso, day, inMonth: false, isToday: iso === today, col: cells.length % 7 });
+                }
+            } else {
+                for (let i = 0; i < firstDay; i++) {
+                    cells.push({ empty: true, key: `pad-pre-${year}-${month}-${i}`, col: i % 7 });
+                }
             }
 
             for (let day = 1; day <= daysInMonth; day++) {
@@ -446,10 +539,20 @@ export default function jamesDatePicker({
                 cells.push({ empty: false, key: iso, iso, day, inMonth: true, isToday: iso === today, col });
             }
 
-            let padIdx = 0;
-            while (cells.length < 42) {
-                cells.push({ empty: true, key: `pad-post-${year}-${month}-${padIdx}`, col: cells.length % 7 });
-                padIdx++;
+            if (includeOutsideDays) {
+                const next = addMonths(year, month, 1);
+                let nextDay = 1;
+                while (cells.length < 42) {
+                    const iso = toIso(next.year, next.month, nextDay);
+                    cells.push({ empty: false, key: iso, iso, day: nextDay, inMonth: false, isToday: iso === today, col: cells.length % 7 });
+                    nextDay++;
+                }
+            } else {
+                let padIdx = 0;
+                while (cells.length < 42) {
+                    cells.push({ empty: true, key: `pad-post-${year}-${month}-${padIdx}`, col: cells.length % 7 });
+                    padIdx++;
+                }
             }
 
             return cells;
@@ -788,6 +891,198 @@ export default function jamesDatePicker({
             return typeof window !== 'undefined' && window.innerWidth < 768;
         },
 
+        enterTypingMode(initialDigit = '') {
+            if (this.mode !== 'single') {
+                return;
+            }
+            this.typedTouched = false;
+            if (initialDigit !== '') {
+                this.segDay = initialDigit;
+                this.segMonth = '';
+                this.segYear = '';
+            } else {
+                const parsed = parseIso(this.value);
+                if (parsed) {
+                    this.segDay = pad2(parsed.day);
+                    this.segMonth = pad2(parsed.month + 1);
+                    this.segYear = String(parsed.year);
+                } else {
+                    this.segDay = '';
+                    this.segMonth = '';
+                    this.segYear = '';
+                }
+            }
+            this.typingMode = true;
+            this.$nextTick(() => {
+                this.positionPanel();
+                const dayEl = this.$refs.segDay;
+                if (dayEl) {
+                    dayEl.focus({ preventScroll: true });
+                    if (initialDigit === '') {
+                        dayEl.select();
+                    } else if (Number(initialDigit) >= 4) {
+                        this.segDay = `0${initialDigit}`;
+                        this.$refs.segMonth?.focus({ preventScroll: true });
+                    }
+                }
+            });
+        },
+
+        exitTypingMode() {
+            this.typingMode = false;
+            this.typedTouched = false;
+            const parsed = parseIso(this.typedIso || this.value);
+            if (parsed) {
+                this.viewYear = parsed.year;
+                this.viewMonth = parsed.month;
+                this.focusedIso = toIso(parsed.year, parsed.month, parsed.day);
+            }
+            this.$nextTick(() => {
+                this.positionPanel();
+                if (!this.isMobile) {
+                    this.focusDayButton(this.focusedIso || this.value || todayIso());
+                }
+            });
+        },
+
+        handleSegmentPaste(event) {
+            const pasted = event.clipboardData?.getData('text') ?? '';
+            const iso = parseBrDate(pasted);
+            if (!iso) {
+                return;
+            }
+            event.preventDefault();
+            const parsed = parseIso(iso);
+            if (!parsed) {
+                return;
+            }
+            this.segDay = pad2(parsed.day);
+            this.segMonth = pad2(parsed.month + 1);
+            this.segYear = String(parsed.year);
+            this.typedTouched = false;
+            this.$refs.segYear?.focus({ preventScroll: true });
+        },
+
+        handleSegmentInput(part, event) {
+            const raw = event.target.value;
+            const digits = raw.replace(/\D/g, '');
+            this.typedTouched = false;
+
+            if (part === 'day') {
+                const clipped = digits.slice(0, 2);
+                this.segDay = clipped;
+                if (event.target.value !== clipped) {
+                    event.target.value = clipped;
+                }
+                if (clipped.length === 1 && Number(clipped) >= 4) {
+                    this.segDay = `0${clipped}`;
+                    event.target.value = this.segDay;
+                    this.$refs.segMonth?.focus({ preventScroll: true });
+                    this.$refs.segMonth?.select?.();
+                } else if (clipped.length === 2) {
+                    this.$refs.segMonth?.focus({ preventScroll: true });
+                    this.$refs.segMonth?.select?.();
+                }
+                return;
+            }
+
+            if (part === 'month') {
+                const clipped = digits.slice(0, 2);
+                this.segMonth = clipped;
+                if (event.target.value !== clipped) {
+                    event.target.value = clipped;
+                }
+                if (clipped.length === 1 && Number(clipped) >= 2) {
+                    this.segMonth = `0${clipped}`;
+                    event.target.value = this.segMonth;
+                    this.$refs.segYear?.focus({ preventScroll: true });
+                    this.$refs.segYear?.select?.();
+                } else if (clipped.length === 2) {
+                    this.$refs.segYear?.focus({ preventScroll: true });
+                    this.$refs.segYear?.select?.();
+                }
+                return;
+            }
+
+            const clipped = digits.slice(0, 4);
+            this.segYear = clipped;
+            if (event.target.value !== clipped) {
+                event.target.value = clipped;
+            }
+        },
+
+        handleSegmentKeydown(part, event) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                this.applyTypedDate();
+                return;
+            }
+            if (event.key === 'Backspace' && event.target.value === '') {
+                if (part === 'month') {
+                    event.preventDefault();
+                    this.$refs.segDay?.focus({ preventScroll: true });
+                } else if (part === 'year') {
+                    event.preventDefault();
+                    this.$refs.segMonth?.focus({ preventScroll: true });
+                }
+                return;
+            }
+            if (event.key === 'ArrowLeft' && event.target.selectionStart === 0) {
+                if (part === 'month') {
+                    event.preventDefault();
+                    this.$refs.segDay?.focus({ preventScroll: true });
+                    this.$refs.segDay?.select?.();
+                } else if (part === 'year') {
+                    event.preventDefault();
+                    this.$refs.segMonth?.focus({ preventScroll: true });
+                    this.$refs.segMonth?.select?.();
+                }
+                return;
+            }
+            if (event.key === 'ArrowRight' && event.target.selectionEnd === event.target.value.length) {
+                if (part === 'day') {
+                    event.preventDefault();
+                    this.$refs.segMonth?.focus({ preventScroll: true });
+                    this.$refs.segMonth?.select?.();
+                } else if (part === 'month') {
+                    event.preventDefault();
+                    this.$refs.segYear?.focus({ preventScroll: true });
+                    this.$refs.segYear?.select?.();
+                }
+                return;
+            }
+            if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+                event.preventDefault();
+                const delta = event.key === 'ArrowUp' ? 1 : -1;
+                if (part === 'day') {
+                    const cur = Number(this.segDay) || 1;
+                    const next = cur + delta > 31 ? 1 : cur + delta < 1 ? 31 : cur + delta;
+                    this.segDay = pad2(next);
+                } else if (part === 'month') {
+                    const cur = Number(this.segMonth) || 1;
+                    const next = cur + delta > 12 ? 1 : cur + delta < 1 ? 12 : cur + delta;
+                    this.segMonth = pad2(next);
+                } else {
+                    const cur = Number(this.segYear) || new Date().getFullYear();
+                    this.segYear = String(Math.max(1000, Math.min(9999, cur + delta)));
+                }
+            }
+        },
+
+        applyTypedDate() {
+            this.typedTouched = true;
+            const iso = this.typedIso;
+            if (!iso) {
+                return;
+            }
+            this.selectDay(iso);
+        },
+
+        selectYesterday() {
+            const yesterday = addDaysIso(todayIso(), -1);
+            this.selectDay(yesterday);
+        },
+
         selectDay(iso) {
             if (this.mode === 'single') {
                 this.value = iso;
@@ -1026,6 +1321,8 @@ export default function jamesDatePicker({
             this.rightYear = resolved.right.year;
             this.rightMonth = resolved.right.month;
             this.focusedIso = (this.mode === 'range' ? this.startValue || this.endValue : this.value) || todayIso();
+            this.typingMode = false;
+            this.typedTouched = false;
             this.viewMode = 'days';
             this.rightViewMode = 'days';
             this.navDirection = '';
@@ -1078,6 +1375,8 @@ export default function jamesDatePicker({
             this.hoverDate = '';
             this.navDirection = '';
             this.rightNavDirection = '';
+            this.typingMode = false;
+            this.typedTouched = false;
             this.viewMode = 'days';
             this.rightViewMode = 'days';
             if (refocus) {
